@@ -1,0 +1,453 @@
+{
+  "Inicial": [
+    {
+      "orden": 1,
+      "contenido": "(Datos de prueba) Buenos días, adelante. Soy el terapeuta que lo va a atender hoy.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Terapeuta",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 2,
+      "contenido": "Buenos días, doctor. Gracias por recibirme.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Paciente",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 3,
+      "contenido": "Tome asiento, por favor. ¿Cómo prefiere que lo llame?",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Terapeuta",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 4,
+      "contenido": "",
+      "tienePregunta": true,
+      "preguntaId": "prueba-c1-p1",
+      "personaje": "Terapeuta",
+      "esImportante": false,
+      "caso": 1,
+      "pregunta": {
+        "calificacion": 1,
+        "id": "prueba-c1-p1",
+        "tieneDialogo": false,
+        "personajePregunta": "Terapeuta",
+        "pregunta": "¿Qué es lo más adecuado al iniciar la primera entrevista?",
+        "srcAudio": "",
+        "respuestas": [
+          {
+            "respuesta": "Presentarse y explicar el encuadre de la sesión",
+            "esCorrecta": true,
+            "retroalimentacion": "Correcto: el encuadre da seguridad y define la relación terapéutica.",
+            "srcAudio": ""
+          },
+          {
+            "respuesta": "Preguntar directamente por el diagnóstico",
+            "esCorrecta": false,
+            "retroalimentacion": "Incorrecto: primero se establece el rapport y el encuadre.",
+            "srcAudio": ""
+          },
+          {
+            "respuesta": "Pedir los resultados de exámenes médicos",
+            "esCorrecta": false,
+            "retroalimentacion": "Incorrecto: no es la prioridad al inicio.",
+            "srcAudio": ""
+          },
+          {
+            "respuesta": "Esperar en silencio a que el paciente hable",
+            "esCorrecta": false,
+            "retroalimentacion": "Incorrecto: el terapeuta debe guiar el inicio.",
+            "srcAudio": ""
+          }
+        ]
+      }
+    },
+    {
+      "orden": 5,
+      "contenido": "Puede llamarme por mi nombre, está bien.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Paciente",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 6,
+      "contenido": "Antes de empezar, le voy a explicar cómo trabajaremos y le entregaré un consentimiento informado.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Terapeuta",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 7,
+      "contenido": "De acuerdo.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Paciente",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 8,
+      "contenido": "Gracias. Ahora sí, cuénteme, ¿qué lo trae por aquí?",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Terapeuta",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 9,
+      "contenido": "Últimamente me siento desanimado casi todos los días.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Paciente",
+      "esImportante": true,
+      "caso": 1
+    },
+    {
+      "orden": 10,
+      "contenido": "¿Desde cuándo nota que se siente así?",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Terapeuta",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 11,
+      "contenido": "",
+      "tienePregunta": true,
+      "preguntaId": "prueba-c1-p2",
+      "personaje": "Terapeuta",
+      "esImportante": false,
+      "caso": 1,
+      "pregunta": {
+        "calificacion": 1,
+        "id": "prueba-c1-p2",
+        "tieneDialogo": false,
+        "personajePregunta": "Terapeuta",
+        "pregunta": "¿Qué técnica conviene usar para explorar el inicio de los síntomas?",
+        "srcAudio": "",
+        "respuestas": [
+          {
+            "respuesta": "Preguntas abiertas",
+            "esCorrecta": true,
+            "retroalimentacion": "Correcto: las preguntas abiertas permiten que el paciente se explaye.",
+            "srcAudio": ""
+          },
+          {
+            "respuesta": "Preguntas de sí o no",
+            "esCorrecta": false,
+            "retroalimentacion": "Incorrecto: limitan la información.",
+            "srcAudio": ""
+          },
+          {
+            "respuesta": "Interpretaciones tempranas",
+            "esCorrecta": false,
+            "retroalimentacion": "Incorrecto: es prematuro interpretar.",
+            "srcAudio": ""
+          },
+          {
+            "respuesta": "Cambiar de tema",
+            "esCorrecta": false,
+            "retroalimentacion": "Incorrecto: se pierde información relevante.",
+            "srcAudio": ""
+          }
+        ]
+      }
+    },
+    {
+      "orden": 12,
+      "contenido": "Desde hace unos tres meses, más o menos.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Paciente",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 13,
+      "contenido": "¿Ha notado cambios en las actividades que disfrutaba?",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Terapeuta",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 14,
+      "contenido": "Ya no tengo ganas de hacer lo que antes me gustaba.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Paciente",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 15,
+      "contenido": "¿Y cómo ha estado su energía durante el día?",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Terapeuta",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 16,
+      "contenido": "Me siento cansado todo el tiempo.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Paciente",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 17,
+      "contenido": "Entiendo. ¿Puede contarme un poco más?",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Terapeuta",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 18,
+      "contenido": "Sí... a veces me cuesta explicarlo.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Paciente",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 19,
+      "contenido": "Entiendo. ¿Puede contarme un poco más?",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Terapeuta",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 20,
+      "contenido": "Sí... a veces me cuesta explicarlo.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Paciente",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 21,
+      "contenido": "Gracias por compartirlo. Hagamos una pausa breve y luego continuamos.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Terapeuta",
+      "esImportante": false,
+      "caso": 1
+    }
+  ],
+  "Desarrollo": [
+    {
+      "orden": 1,
+      "contenido": "(Datos de prueba) Continuemos. Pase y tome asiento, por favor.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Terapeuta",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 2,
+      "contenido": "Gracias.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Paciente",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 3,
+      "contenido": "¿Cómo ha estado su sueño en las últimas semanas?",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Terapeuta",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 4,
+      "contenido": "Me cuesta dormir, me despierto varias veces en la noche.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Paciente",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 5,
+      "contenido": "",
+      "tienePregunta": true,
+      "preguntaId": "prueba-c1-p3",
+      "personaje": "Terapeuta",
+      "esImportante": false,
+      "caso": 1,
+      "pregunta": {
+        "calificacion": 1,
+        "id": "prueba-c1-p3",
+        "tieneDialogo": false,
+        "personajePregunta": "Terapeuta",
+        "pregunta": "¿Qué instrumento es adecuado para medir la severidad de la depresión?",
+        "srcAudio": "",
+        "respuestas": [
+          {
+            "respuesta": "Inventario de Depresión de Beck",
+            "esCorrecta": true,
+            "retroalimentacion": "Correcto: el BDI-II mide la severidad de los síntomas depresivos.",
+            "srcAudio": ""
+          },
+          {
+            "respuesta": "Test de Rorschach",
+            "esCorrecta": false,
+            "retroalimentacion": "Incorrecto: es una prueba proyectiva de personalidad.",
+            "srcAudio": ""
+          },
+          {
+            "respuesta": "Escala de inteligencia de Wechsler",
+            "esCorrecta": false,
+            "retroalimentacion": "Incorrecto: evalúa capacidad intelectual.",
+            "srcAudio": ""
+          },
+          {
+            "respuesta": "Test de Bender",
+            "esCorrecta": false,
+            "retroalimentacion": "Incorrecto: evalúa maduración visomotora.",
+            "srcAudio": ""
+          }
+        ]
+      }
+    },
+    {
+      "orden": 6,
+      "contenido": "¿Y su apetito?",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Terapeuta",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 7,
+      "contenido": "He comido menos, no tengo hambre.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Paciente",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 8,
+      "contenido": "Le voy a pedir que complete un cuestionario breve.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Terapeuta",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 9,
+      "contenido": "Está bien.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Paciente",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 10,
+      "contenido": "Gracias. ¿Le cuesta concentrarse en sus actividades?",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Terapeuta",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 11,
+      "contenido": "Sí, me distraigo con facilidad.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Paciente",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 12,
+      "contenido": "Entiendo. Revisaremos sus respuestas juntos.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Terapeuta",
+      "esImportante": false,
+      "caso": 1
+    }
+  ],
+  "Final": [
+    {
+      "orden": 1,
+      "contenido": "(Datos de prueba) Hemos llegado al final de la sesión de hoy.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Terapeuta",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 2,
+      "contenido": "Gracias por escucharme.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Paciente",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 3,
+      "contenido": "Con lo que conversamos, le propongo continuar con sesiones semanales.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Terapeuta",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 4,
+      "contenido": "Me parece bien.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Paciente",
+      "esImportante": false,
+      "caso": 1
+    },
+    {
+      "orden": 5,
+      "contenido": "Nos vemos la próxima semana. Cuídese mucho.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Terapeuta",
+      "esImportante": false,
+      "caso": 1
+    }
+  ],
+  "_nota": "DATOS DE PRUEBA para el modo desarrollador (#26). No es el guion clínico real: reemplazar con el contenido de Firestore cuando la API vuelva a responder."
+}
