@@ -61,7 +61,6 @@ Assets/
     Systems/, UI/        Arquitectura nueva SIN conectar a las escenas (ver 4.4)
   Editor/                Herramientas de Editor (menú Tools)
   Resources/             Audios de preguntas y retroalimentación (se cargan por ruta)
-  _Archivo_Obsoleto/     Assets retirados en la limpieza del PR #19. No usar.
 docs/                    Documentación (este manual)
 ```
 
