@@ -35,6 +35,8 @@ public class PlayerController : MonoBehaviour
         anim = GetComponent<Animator>();
         if (anim != null) anim.applyRootMotion = false;
         characterController = ConfigurarCharacterController();
+        // Red de seguridad: si cae por un hueco del edificio vuelve al último punto seguro (#32)
+        if (GetComponent<RescateCaida>() == null) gameObject.AddComponent<RescateCaida>();
     }
 
     private void Start()
@@ -124,7 +126,9 @@ public class PlayerController : MonoBehaviour
 
         cc.skinWidth = Mathf.Max(0.01f, cc.radius * 0.1f);
         cc.minMoveDistance = 0f;
-        cc.stepOffset = Mathf.Min(cc.stepOffset, cc.height * 0.25f);
+        // Escalones de hasta ~30 cm y rampas de escalera de hasta 45° (#32 · B09)
+        cc.stepOffset = Mathf.Min(Mathf.Max(cc.stepOffset, 0.3f), cc.height * 0.25f);
+        cc.slopeLimit = Mathf.Max(cc.slopeLimit, 45f);
         return cc;
     }
 }
