@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -49,6 +50,10 @@ public class LetreroFlotante : MonoBehaviour, IInteractuable
     private bool visible;
     private bool bloqueado;
     private readonly RaycastHit[] golpes = new RaycastHit[8];
+    private float distanciaActual = float.MaxValue;
+
+    // Solo se muestra el letrero más cercano, para que dos entradas vecinas no se encimen.
+    private static readonly List<LetreroFlotante> todos = new List<LetreroFlotante>();
 
     public bool Visible => visible;
 
@@ -64,6 +69,8 @@ public class LetreroFlotante : MonoBehaviour, IInteractuable
         l.accion = accion;
         l.textoInteraccion = string.IsNullOrEmpty(textoInteraccion) ? textoBoton : textoInteraccion;
         l.Construir(titulo, cuerpo, estilo, textoBoton);
+        // OnEnable corrió dentro de AddComponent, antes de tener la acción: se registra aquí.
+        if (accion != null) InteractorJugador.Registrar(l);
         return l;
     }
 
@@ -78,8 +85,26 @@ public class LetreroFlotante : MonoBehaviour, IInteractuable
     public bool PuedeInteractuar => accion != null && visible && !bloqueado;
     public void Interactuar(Transform jugadorQueUsa) { if (PuedeInteractuar) accion.Invoke(); }
 
-    private void OnEnable() { if (accion != null) InteractorJugador.Registrar(this); }
-    private void OnDisable() { InteractorJugador.Quitar(this); }
+    private void OnEnable()
+    {
+        todos.Add(this);
+        if (accion != null) InteractorJugador.Registrar(this);
+    }
+
+    private void OnDisable()
+    {
+        todos.Remove(this);
+        distanciaActual = float.MaxValue;
+        InteractorJugador.Quitar(this);
+    }
+
+    /// <summary>Si hay otro letrero candidato mejor ubicado (más cerca y más de frente) que este.</summary>
+    private bool HayOtroMasCerca()
+    {
+        foreach (var otro in todos)
+            if (otro != this && otro.distanciaActual < distanciaActual) return true;
+        return false;
+    }
 
     private void LateUpdate()
     {
@@ -105,7 +130,19 @@ public class LetreroFlotante : MonoBehaviour, IInteractuable
             Vector3 d = jugador.position - ancla.position; d.y = 0f;
             float dist = d.magnitude;
             cerca = dist <= radioVisible && dist >= radioMinimo && cam != null && HayLineaDeVista(cam.transform.position);
+            // Puntaje: distancia, penalizada si la entrada no está frente a la cámara.
+            float dot = 1f;
+            if (cam != null)
+            {
+                Vector3 frente = cam.transform.forward; frente.y = 0f;
+                Vector3 haciaAncla = ancla.position - cam.transform.position; haciaAncla.y = 0f;
+                if (frente.sqrMagnitude > 0f && haciaAncla.sqrMagnitude > 0f) dot = Vector3.Dot(frente.normalized, haciaAncla.normalized);
+            }
+            float penal = 2f - dot;
+            distanciaActual = cerca ? dist * penal * penal : float.MaxValue;
+            cerca = cerca && !HayOtroMasCerca();
         }
+        else distanciaActual = float.MaxValue;
         visible = cerca && alfa > 0.5f;
 
         alfa = Mathf.MoveTowards(alfa, cerca ? 1f : 0f, velocidadFundido * Time.unscaledDeltaTime);

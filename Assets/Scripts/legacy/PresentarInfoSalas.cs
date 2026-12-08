@@ -51,7 +51,7 @@ public class PresentarInfoSalas : MonoBehaviour
     [Tooltip("Muestra la información en un letrero flotante en el mundo, sin panel ni botón Aceptar.")]
     [SerializeField] private bool usarLetreroFlotante = true;
     [Tooltip("Altura (m) del centro del letrero sobre el suelo.")]
-    [SerializeField] private float alturaLetrero = 1.7f;
+    [SerializeField] private float alturaLetrero = 1.55f;
 
     private LetreroFlotante letrero;
 
