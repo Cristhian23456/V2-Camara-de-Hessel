@@ -118,6 +118,16 @@ public class ApiManager : MonoBehaviour
         recursosCargados = true;
         HuboErrorDeCarga = false;
 
+        // Modo desarrollador (#26): sin red, directo desde los datos locales
+        if (ModoDesarrollo.Activo)
+        {
+            Debug.LogWarning($"{LogTag} Modo desarrollador: se cargan los datos locales del caso {nroCaso} sin llamar a la API.");
+            CargarFaseLocal("Inicial", d => { dialogosList = d; DialogosCargadosEvent?.Invoke(d); }, "modo desarrollador");
+            CargarFaseLocal("Desarrollo", d => { dialogosListDes = d; DialogosCargadosDesarrolladoEvent?.Invoke(d); }, "modo desarrollador");
+            CargarFaseLocal("Final", d => { dialogosListFin = d; DialogosCargadosFinalEvent?.Invoke(d); }, "modo desarrollador");
+            return;
+        }
+
         Debug.Log("Cargando dinámicamente recursos de diálogos desde la API para el caso: " + nroCaso);
 
         StartCoroutine(GetDialogosFromApi(nroCaso, "Inicial", (dialogos) => {
@@ -164,14 +174,14 @@ public class ApiManager : MonoBehaviour
 
         if (!resultado.Exito)
         {
-            NotificarFallo(fase, resultado.MensajeUsuario);
+            FallarOUsarRespaldo(caso, fase, resultado.MensajeUsuario, callback);
             yield break;
         }
 
         // 2) Validación y deserialización del JSON (fuera del iterador: try/catch no admite yield)
         if (!IntentarParsearDialogos(resultado.Cuerpo, contexto, url, out List<Dialogos> listDialogos, out string errorJson))
         {
-            NotificarFallo(fase, errorJson);
+            FallarOUsarRespaldo(caso, fase, errorJson, callback);
             yield break;
         }
 
@@ -185,7 +195,7 @@ public class ApiManager : MonoBehaviour
             yield return GetPreguntaById(dialogo.preguntaId, dialogo, preguntaOk);
             if (!preguntaOk.Exito)
             {
-                NotificarFallo(fase, $"No se pudo cargar la pregunta '{dialogo.preguntaId}' (diálogo orden {dialogo.orden}).");
+                FallarOUsarRespaldo(caso, fase, $"No se pudo cargar la pregunta '{dialogo.preguntaId}' (diálogo orden {dialogo.orden}).", callback);
                 yield break;
             }
         }
@@ -479,6 +489,42 @@ public class ApiManager : MonoBehaviour
 
     private string Recortar(string s) =>
         s.Length <= maxCaracteresCuerpoLog ? s : s.Substring(0, maxCaracteresCuerpoLog) + $"… [+{s.Length - maxCaracteresCuerpoLog} caracteres]";
+
+    // =====================================================================
+    //  DATOS LOCALES (#26 · modo desarrollador y respaldo sin conexión)
+    // =====================================================================
+    private bool avisoSinConexionMostrado;
+
+    /// <summary>Si la API falla, intenta los datos locales (solo Editor o Development Build).</summary>
+    private void FallarOUsarRespaldo(int caso, string fase, string mensajeUsuario, Action<List<Dialogos>> callback)
+    {
+        if (ModoDesarrollo.PermitirRespaldoLocal && CargarFaseLocal(fase, callback, mensajeUsuario))
+            return;
+        NotificarFallo(fase, mensajeUsuario);
+    }
+
+    private bool CargarFaseLocal(string fase, Action<List<Dialogos>> callback, string motivo)
+    {
+        if (!ModoDesarrollo.IntentarCargarFase(nroCaso, fase, out List<Dialogos> locales))
+        {
+            if (ModoDesarrollo.Activo) NotificarFallo(fase, $"No hay datos locales para la fase {fase} (ver StreamingAssets/Respaldo).");
+            return false;
+        }
+
+        Debug.LogWarning($"{LogTag} Fase '{fase}' cargada desde datos locales ({locales.Count} diálogos). Motivo: {motivo}");
+        MostrarAvisoSinConexion();
+        callback?.Invoke(locales);
+        return true;
+    }
+
+    private void MostrarAvisoSinConexion()
+    {
+        if (avisoSinConexionMostrado) return;
+        avisoSinConexionMostrado = true;
+        AvisoUI.Mostrar("Modo sin conexión",
+            "Se están usando datos locales de prueba, no el contenido del servidor.",
+            TipoAviso.Advertencia, 8f);
+    }
 
     private void NotificarFallo(string fase, string mensajeUsuario)
     {
