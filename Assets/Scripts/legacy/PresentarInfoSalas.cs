@@ -135,7 +135,7 @@ public class PresentarInfoSalas : MonoBehaviour
             PerAbriPuertaC4.SetActive(false);
         }
 
-        if (usarLetreroFlotante && !EsInicioSimulacion) CrearLetrero();
+        if (usarLetreroFlotante) CrearLetrero();
     }
 
     /// <summary>Crea el letrero flotante con el mismo estilo que el panel de información.</summary>
@@ -153,7 +153,24 @@ public class PresentarInfoSalas : MonoBehaviour
         Vector3 centro = TryGetComponent(out Collider col) ? col.bounds.center : transform.position;
         Vector3 desplazamiento = new Vector3(centro.x - transform.position.x, alturaLetrero - transform.position.y, centro.z - transform.position.z);
 
-        letrero = LetreroFlotante.Crear(transform, desplazamiento, titulo.Trim(), descripcion, estilo);
+        if (EsInicioSimulacion)
+        {
+            // B07: el letrero de la Cámara de Gesell conserva la acción de empezar (botón o tecla E).
+            letrero = LetreroFlotante.Crear(transform, desplazamiento, titulo.Trim(), descripcion, estilo,
+                "Empezar", IniciarDesdeLetrero, "Iniciar simulación");
+        }
+        else
+        {
+            letrero = LetreroFlotante.Crear(transform, desplazamiento, titulo.Trim(), descripcion, estilo);
+        }
+    }
+
+    /// <summary>Botón Empezar o tecla E del letrero flotante: arranca la simulación como antes.</summary>
+    private void IniciarDesdeLetrero()
+    {
+        if (apiManager != null) apiManager.CargarRecursosCaso();   // por si aún no se pidió
+        if (letrero != null) letrero.Bloquear();
+        fnBtnEmpezar();
     }
 
     private void OnDestroy()
@@ -161,10 +178,12 @@ public class PresentarInfoSalas : MonoBehaviour
         if (letrero != null) Destroy(letrero.gameObject);
     }
 
-    // Update is called once per frame
-    void Update()
+    private void Update()
     {
-        
+        // B07: en cuanto aparece el letrero de la Cámara de Gesell se empiezan a cargar los diálogos,
+        // así están listos (o en camino) cuando el estudiante pulsa Empezar.
+        if (EsInicioSimulacion && letrero != null && letrero.Visible && apiManager != null)
+            apiManager.CargarRecursosCaso();
     }
 
     private Coroutine exitCoroutine;
