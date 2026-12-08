@@ -47,6 +47,17 @@ public class PresentarInfoSalas : MonoBehaviour
     [SerializeField]
     private DialogosManager dialogosManager; // Referencia al DialogoManager
 
+    [Header("Letrero flotante (B06)")]
+    [Tooltip("Muestra la información en un letrero flotante en el mundo, sin panel ni botón Aceptar.")]
+    [SerializeField] private bool usarLetreroFlotante = true;
+    [Tooltip("Altura (m) del centro del letrero sobre el suelo.")]
+    [SerializeField] private float alturaLetrero = 1.55f;
+
+    private LetreroFlotante letrero;
+
+    /// <summary>Entrada de la Cámara de Gesell: la que inicia la simulación.</summary>
+    private bool EsInicioSimulacion => gameObject.name == "Entrada3";
+
 
     // Start is called before the first frame update
     void Start()
@@ -123,6 +134,31 @@ public class PresentarInfoSalas : MonoBehaviour
             PerAbriPuertaC1.SetActive(false);
             PerAbriPuertaC4.SetActive(false);
         }
+
+        if (usarLetreroFlotante && !EsInicioSimulacion) CrearLetrero();
+    }
+
+    /// <summary>Crea el letrero flotante con el mismo estilo que el panel de información.</summary>
+    private void CrearLetrero()
+    {
+        var estilo = new LetreroFlotante.Estilo
+        {
+            fondo = panelInformacion != null && panelInformacion.TryGetComponent(out Image img) ? img.sprite : null,
+            fondoBoton = btnAceptar != null && btnAceptar.TryGetComponent(out Image imgBoton) ? imgBoton.sprite : null,
+            fuenteTitulo = txtTituloSala != null ? txtTituloSala.font : null,
+            fuenteCuerpo = txtCuerpoSala != null ? txtCuerpoSala.font : null,
+        };
+
+        // Centro del trigger en planta, a la altura indicada sobre el suelo.
+        Vector3 centro = TryGetComponent(out Collider col) ? col.bounds.center : transform.position;
+        Vector3 desplazamiento = new Vector3(centro.x - transform.position.x, alturaLetrero - transform.position.y, centro.z - transform.position.z);
+
+        letrero = LetreroFlotante.Crear(transform, desplazamiento, titulo.Trim(), descripcion, estilo);
+    }
+
+    private void OnDestroy()
+    {
+        if (letrero != null) Destroy(letrero.gameObject);
     }
 
     // Update is called once per frame
@@ -143,7 +179,8 @@ public class PresentarInfoSalas : MonoBehaviour
                 exitCoroutine = null;
             }
 
-            if (!panelInformacion.activeSelf || txtTituloSala.text != titulo)
+            // Con letrero flotante no se abre el panel: el letrero aparece solo por cercanía.
+            if (letrero == null && (!panelInformacion.activeSelf || txtTituloSala.text != titulo))
             {
                 btnAceptar.gameObject.SetActive(false);
                 panelInformacion.SetActive(true);
@@ -162,6 +199,7 @@ public class PresentarInfoSalas : MonoBehaviour
 
     private void OnTriggerExit(Collider other)
     {
+        if (letrero != null) return;
         if (other.tag == "Player")
         {
             if (exitCoroutine != null)
