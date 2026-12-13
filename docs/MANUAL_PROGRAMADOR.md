@@ -87,7 +87,8 @@ El usuario se acepta como `usuario` o como `usuario@utpl.edu.ec`, y se envía si
 | `Calificacion` | Acumula el puntaje: `incrementar`, `decrementar`, `valorPregunta`, `valorIncorrecto` |
 | `FinalizarCaso` | Pantalla de cierre del caso |
 | `IntroController`, `PresentarInfoSalas` | Textos de bienvenida e información de cada sala |
-| `ManejadorCamara`, `CameraController`, `ControladorCinematica` | Cámaras: general, terapeuta, paciente y cinemática de entrada |
+| `ManejadorCamara`, `ControladorCinematica` | Cámaras: general, terapeuta, paciente y cinemática de entrada |
+| `CamaraJugador` (`Scripts/Camara/`) | Cámara del recorrido: orbita con el mouse (Cinemachine 3), esquiva paredes y bloquea el cursor. Va en la cámara hija del jugador y se ajusta en su Inspector |
 | `PlayerController`, `MovimientoInteractivo`, `ColisionTutorial` | Movimiento en primera persona y tutorial |
 | `LoadData`, `HistoryManager`, `ManagerData` | Historial de partidas del usuario y reanudación desde una fase |
 | `SaveData` | Registro de partida e intentos (**hoy solo imprime en consola: no guarda nada**) |
