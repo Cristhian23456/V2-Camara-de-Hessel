@@ -31,9 +31,20 @@ public class SaveData : MonoBehaviour
     }
     public void updateUserIntentEntry(string fecha, string progreso, double puntaje)
     {
-        Intento intentoPartida = new Intento(fechaIncio, progreso, puntaje);
-        print(intentoPartida.progreso);
-        print(intentoPartida.puntaje);
+        // Se conserva por compatibilidad; los cierres de fase ahora usan GuardarIntento (B10).
+        GuardarIntento(IntentoRegistro.EN_CURSO, null);
+    }
+
+    /// <summary>
+    /// Guarda el intento del estudiante (B10 · #46): en disco siempre y en Firebase cuando
+    /// el intento se cierra. Se llama en todos los modos, también en "Evaluacion".
+    /// </summary>
+    /// <param name="estado">IntentoRegistro.EN_CURSO, PARCIAL o COMPLETADO.</param>
+    /// <param name="faseTerminada">Fase que se acaba de terminar (Inicial, Desarrollo, Final).</param>
+    public IntentoRegistro GuardarIntento(string estado, string faseTerminada)
+    {
+        var calificacion = FindAnyObjectByType<Calificacion>();
+        return RegistroIntentos.Guardar(estado, faseTerminada, calificacion);
     }
 }
 

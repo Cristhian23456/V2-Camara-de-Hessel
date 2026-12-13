@@ -153,6 +153,35 @@ Ajustes de red en el Inspector de `ApiManager`: `timeoutSegundos` (60), `maxInte
 
 Los audios se cargan con `Resources.Load<AudioClip>(srcAudio sin extensión)`. El archivo tiene que estar dentro de `Assets/Resources` con esa misma ruta.
 
+### 6.1 Intentos de los estudiantes (B10 · #46)
+
+Cada partida queda registrada como un **intento**. El código está en `Scripts/core/Data/Intentos/`.
+
+| Momento | Quién llama | Estado del intento |
+| --- | --- | --- |
+| Empieza una fase (`DialogosManager.darFuncionBtnAceptar`) | `RegistroIntentos.Asegurar` | abre uno nuevo si no hay uno en curso |
+| El estudiante responde una pregunta (`darFuncionBtn`) | `RegistroIntentos.RegistrarRespuesta` | — |
+| "Continuar" al terminar Inicial o Desarrollo | `SaveData.GuardarIntento(EN_CURSO, fase)` | `en curso` |
+| "Enviar y salir" | `FinalizarCaso.FuncionEnviarSalir` | `parcial` |
+| Fin del caso | `FinalizarCaso.activarRetroFinal` | `completado` |
+
+Se guarda en todos los modos, también en "Evaluacion". **Nunca** se guarda la contraseña ni el token.
+
+**En disco** (`Application.persistentDataPath/Intentos`; en Windows `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Lab_psicologia\Intentos`):
+- `intentos.json`: todos los intentos (fuente de verdad local).
+- `intentos.csv`: un intento por fila (usuario, nombre, caso, inicio, fin, duración, nota, aprobado, puntos, avance…).
+- `respuestas.csv`: una fila por respuesta.
+
+Los CSV son para Excel en español: separador `;`, coma decimal y UTF-8 con BOM. Se regeneran en cada guardado. En el Editor: **Tools ▸ Datos ▸ Abrir carpeta de intentos**.
+
+**En Firebase:** `EnvioIntentos` manda los intentos cerrados (`parcial` o `completado`) a la colección `intentos` con el cliente de B21: `FirebaseClient.CrearIntento`, con sesión anónima. Ver `docs/FIREBASE.md`.
+- **Configuración:** la misma de B21, `Assets/Resources/Config/FirebaseConfig.json`. Solo se envía si `fuente_datos.json` dice `firebase`.
+- **Formato:** el documento lleva exactamente los campos que exigen las reglas (`uid`, `usuario`, `nombre`, `cedula`, `caso`, `modo`, `fechaInicio`, `fechaFin`, `nota`, `porcentaje`, `respuestas`). El desglose de la rúbrica (B11) se queda en el JSON y el CSV locales.
+- **Sin duplicados:** el id del documento es el del intento, así que reenviar no duplica.
+- **Sin conexión:** el intento queda pendiente y se reintenta al abrir el juego, al cerrar otro intento y cada 5 minutos.
+- **Rechazos:** si las reglas lo rechazan (HTTP 400/403), se marca `rechazado` con el motivo en `error_envio` y no se reintenta.
+- **Lo que no se envía:** los intentos del modo desarrollador (`modo = Desarrollador`), los que no tienen usuario y los de casos que no sean 1 o 4.
+
 ## 7. Herramientas de Editor (menú Tools)
 
 | Menú | Archivo | Para qué |
@@ -160,6 +189,7 @@ Los audios se cargan con `Resources.Load<AudioClip>(srcAudio sin extensión)`. E
 | Tools ▸ Escenario ▸ … | `Editor/Escenario/EscenarioSetup.cs` | Monta la cámara en vivo y los avisos de área restringida en la escena |
 | Tools ▸ Limpieza Proyecto ▸ … | `Editor/Limpieza/ProjectCleanupTool.cs` | Analiza dependencias, re-vincula duplicados y mueve huérfanos a `_Archivo_Obsoleto` (con opción de revertir) |
 | Tools ▸ Lab Psicología ▸ … | `Editor/Limpieza/LabPsicologiaUnifier.cs` | Unifica las versiones duplicadas de LabPsicologia |
+| Tools ▸ Datos ▸ Abrir carpeta de intentos / Regenerar CSV | `Editor/Datos/IntentosMenu.cs` | Abre la carpeta con `intentos.csv` y `respuestas.csv` (B10) |
 | **(PR #21)** Tools ▸ UI ▸ Aplicar estilos a escenas del Build | `Editor/UI/UIStyleBaker.cs` | Aplica una vez los colores de los paneles, la ubicación de los botones y la sensibilidad del scroll. Reemplaza a `UIPanelStyler` y `ScrollSensitivityAdjuster` |
 
 ## 8. Cómo hacer cambios frecuentes
@@ -186,7 +216,7 @@ Los audios se cargan con `Resources.Load<AudioClip>(srcAudio sin extensión)`. E
 - Cada rama entra por **Pull Request** con revisión del otro integrante. El PR usa `Closes #N` para cerrar el issue al fusionar, o `Refs #N` si el issue sigue abierto.
 - Antes de fusionar: abrir el proyecto en Unity, comprobar que no hay errores en la consola y probar el flujo afectado.
 - Escenas y prefabs: no los editen dos personas a la vez, porque el YAML de Unity se fusiona mal.
-- No subir secretos. `WebServiceConfig.json` está en `.gitignore`.
+- No subir secretos. `WebServiceConfig.json` y `FirebaseConfig.json` están en `.gitignore`.
 
 ## 10. Problemas conocidos
 
@@ -194,7 +224,7 @@ Los audios se cargan con `Resources.Load<AudioClip>(srcAudio sin extensión)`. E
 | --- | --- | --- |
 | La API responde HTTP 500 en todas las lecturas de Firestore (falla en el backend de Render, no en Unity) | #11 | Abierto: revisar los logs y las variables de entorno en Render |
 | Arquitectura nueva sin conectar; no existen assets `CaseSetupSO` | #16 | Abierto |
-| `SaveData` no persiste nada: solo imprime en consola | — | Sin issue |
+| `SaveData` no persiste nada: solo imprime en consola | #46 | Resuelto en B10: ver sección 6.1 |
 | El token de campus3d quedó en el historial de git | #14 | Hay que pedir uno nuevo a campus3d |
 | Los textos de `FichaC4` son un borrador | #12 | Validar con Psicología |
 | Faltan capturas de antes y después de las mejoras de diálogos | #4 | PR #22 |
