@@ -1,548 +1,612 @@
 {
+  "_nota": "Caso 4 (Paola, 33 años). Guion real transcrito de las grabaciones de juego del 18/05/2026 (B22, #45). La pregunta va dentro del diálogo después del cual aparece, igual que en Firestore. Los textos con PENDIENTE son retroalimentaciones de respuestas incorrectas que no salen en los videos: escúchalas en AudioRetroalimentacion o pídelas al docente. 'calificacion' = 1 provisional (la nota la define la rúbrica de B11). No cambies el orden: DialogosManager dispara eventos por posición (consentimiento tras el 7.º diálogo de Inicial, aviso de atención tras el 28.º, test de Beck tras el 9.º de Desarrollo).",
   "Inicial": [
     {
       "orden": 1,
-      "contenido": "(Datos de prueba) Buenos días, adelante. Soy el terapeuta que la va a atender hoy.",
+      "contenido": "Buenos días, adelante por favor tome asiento.",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Terapeuta",
+      "personaje": "Fernando (Terapeuta)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 2,
-      "contenido": "Buenos días, doctor. Gracias por recibirme.",
-      "tienePregunta": false,
-      "preguntaId": "",
-      "personaje": "Paciente",
+      "contenido": "Buenos días Doctor Muchas gracias",
+      "tienePregunta": true,
+      "preguntaId": "8YLueiNVSGXZ9LBFzS6r",
+      "personaje": "Paola (Paciente)",
       "esImportante": false,
-      "caso": 4
+      "caso": 4,
+      "pregunta": {
+        "calificacion": 1,
+        "id": "8YLueiNVSGXZ9LBFzS6r",
+        "tieneDialogo": false,
+        "personajePregunta": "Fernando (Terapeuta)",
+        "pregunta": "¿En qué lugar debería sentarse el paciente?",
+        "srcAudio": "AudiosPreguntas/Pregunta1",
+        "respuestas": [
+          {
+            "respuesta": "No se sientan",
+            "esCorrecta": false,
+            "retroalimentacion": "(PENDIENTE: no se vio en el video, pedir al docente)",
+            "srcAudio": "AudioRetroalimentacion/Pregunta1R1"
+          },
+          {
+            "respuesta": "Lejos del terapeuta",
+            "esCorrecta": false,
+            "retroalimentacion": "(PENDIENTE: no se vio en el video, pedir al docente)",
+            "srcAudio": "AudioRetroalimentacion/Pregunta1R2"
+          },
+          {
+            "respuesta": "Frente al terapeuta",
+            "esCorrecta": true,
+            "retroalimentacion": "Correcto, debido a que el terapeuta tendrá mejor contacto visual y accesibilidad al lenguaje no verbal del paciente.",
+            "srcAudio": "AudioRetroalimentacion/Pregunta1R3"
+          },
+          {
+            "respuesta": "A lado del terapeuta",
+            "esCorrecta": false,
+            "retroalimentacion": "Incorrecto, el paciente se sentirá incómodo y se cohíba al responder las preguntas del terapeuta.",
+            "srcAudio": "AudioRetroalimentacion/Pregunta1R4"
+          }
+        ]
+      }
     },
     {
       "orden": 3,
-      "contenido": "Tome asiento, por favor. ¿Cómo prefiere que la llame?",
+      "contenido": "Encantado de conocerte, mi nombre es Fernando y seré tu terapeuta durante este proceso. Mi objetivo es ofrecerte el apoyo que necesitas. Quiero que sepas que este es un espacio seguro, donde puedes expresar tus emociones y pensamientos libremente, sin miedo a críticas ni juicios. Para comenzar, me encantaría saber más sobre ti. ¿Podrías decirme tu nombre y cuántos años tienes?",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Terapeuta",
+      "personaje": "Fernando (Terapeuta)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 4,
-      "contenido": "",
+      "contenido": "Mi nombre es Paola y tengo 33 años.",
       "tienePregunta": true,
-      "preguntaId": "prueba-c4-p1",
-      "personaje": "Terapeuta",
+      "preguntaId": "c4-p2",
+      "personaje": "Paola (Paciente)",
       "esImportante": false,
       "caso": 4,
       "pregunta": {
         "calificacion": 1,
-        "id": "prueba-c4-p1",
+        "id": "c4-p2",
         "tieneDialogo": false,
-        "personajePregunta": "Terapeuta",
-        "pregunta": "¿Qué es lo más adecuado al iniciar la primera entrevista?",
-        "srcAudio": "",
+        "personajePregunta": "Fernando (Terapeuta)",
+        "pregunta": "Antes de continuar con la entrevista, ¿Qué debe realizar el terapeuta?",
+        "srcAudio": "AudiosPreguntas/Pregunta2",
         "respuestas": [
           {
-            "respuesta": "Presentarse y explicar el encuadre de la sesión",
+            "respuesta": "Pasar directamente a las preguntas",
+            "esCorrecta": false,
+            "retroalimentacion": "(PENDIENTE: no se vio en el video, pedir al docente)",
+            "srcAudio": "AudioRetroalimentacion/Pregunta2R1"
+          },
+          {
+            "respuesta": "Agendar la próxima sesión",
+            "esCorrecta": false,
+            "retroalimentacion": "(PENDIENTE: no se vio en el video, pedir al docente)",
+            "srcAudio": "AudioRetroalimentacion/Pregunta2R2"
+          },
+          {
+            "respuesta": "Responder dudas que tenga el paciente",
+            "esCorrecta": false,
+            "retroalimentacion": "(PENDIENTE: no se vio en el video, pedir al docente)",
+            "srcAudio": "AudioRetroalimentacion/Pregunta2R3"
+          },
+          {
+            "respuesta": "Dar a conocer aspectos relacionados a la confidencialidad",
             "esCorrecta": true,
-            "retroalimentacion": "Correcto: el encuadre da seguridad y define la relación terapéutica.",
-            "srcAudio": ""
-          },
-          {
-            "respuesta": "Preguntar directamente por el diagnóstico",
-            "esCorrecta": false,
-            "retroalimentacion": "Incorrecto: primero se establece el rapport y el encuadre.",
-            "srcAudio": ""
-          },
-          {
-            "respuesta": "Pedir los resultados de exámenes médicos",
-            "esCorrecta": false,
-            "retroalimentacion": "Incorrecto: no es la prioridad al inicio.",
-            "srcAudio": ""
-          },
-          {
-            "respuesta": "Esperar en silencio a que el paciente hable",
-            "esCorrecta": false,
-            "retroalimentacion": "Incorrecto: el terapeuta debe guiar el inicio.",
-            "srcAudio": ""
+            "retroalimentacion": "Correcto, en este espacio el psicólogo debe hacer énfasis en las garantías para que la información del paciente sea protegida y brindar seguridad sobre los datos personales preservando intacto el secreto profesional.",
+            "srcAudio": "AudioRetroalimentacion/Pregunta2R4"
           }
         ]
       }
     },
     {
       "orden": 5,
-      "contenido": "Puede llamarme por mi nombre, está bien.",
+      "contenido": "Es un placer conocerte, Paola. Antes de continuar, me gustaría informarte sobre un aspecto crucial que es importante que tengas en cuenta: toda la conversación que tengamos durante esta sesión se mantendrá en estricta confidencialidad, a menos que la información compartida indique un riesgo para tu propia seguridad o la de otras personas.",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Paciente",
+      "personaje": "Fernando (Terapeuta)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 6,
-      "contenido": "Antes de empezar, le voy a explicar cómo trabajaremos y le entregaré un consentimiento informado.",
+      "contenido": "En otras palabras, si determino que hay algún peligro para tu vida o la de otros, tengo la responsabilidad profesional de intervenir y comunicar el contenido de nuestra conversación a tus familiares o personas cercanas. ¿Estás de acuerdo con esta premisa?",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Terapeuta",
+      "personaje": "Fernando (Terapeuta)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 7,
-      "contenido": "De acuerdo.",
+      "contenido": "Entiendo lo que me dice doctor y estoy de acuerdo con ello.",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Paciente",
+      "personaje": "Paola (Paciente)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 8,
-      "contenido": "Gracias. Ahora sí, cuénteme, ¿qué la trae por aquí?",
+      "contenido": "De acuerdo, Paola. A continuación, te solicito que completes este formulario con tu firma e información personal. Si gustas, puedes tomarte un momento para revisar su contenido, aunque básicamente se trata de una versión más detallada de lo que acabo de explicarte. Siéntete libre de dedicarle unos minutos si así lo prefieres.",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Terapeuta",
+      "personaje": "Fernando (Terapeuta)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 9,
-      "contenido": "Últimamente me siento triste casi todo el día.",
+      "contenido": "Te lo agradezco, Paola. Antes de empezar nuestra conversación, me gustaría conocer algunos detalles más sobre ti. ¿Podrías decirme cuál es tu estado civil?",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Paciente",
-      "esImportante": true,
+      "personaje": "Fernando (Terapeuta)",
+      "esImportante": false,
       "caso": 4
     },
     {
       "orden": 10,
-      "contenido": "¿Desde cuándo nota que se siente así?",
+      "contenido": "Me encuentro soltera.",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Terapeuta",
+      "personaje": "Paola (Paciente)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 11,
-      "contenido": "",
-      "tienePregunta": true,
-      "preguntaId": "prueba-c4-p2",
-      "personaje": "Terapeuta",
+      "contenido": "¿A qué te dedicas?",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Fernando (Terapeuta)",
       "esImportante": false,
-      "caso": 4,
-      "pregunta": {
-        "calificacion": 1,
-        "id": "prueba-c4-p2",
-        "tieneDialogo": false,
-        "personajePregunta": "Terapeuta",
-        "pregunta": "¿Qué técnica conviene usar para explorar el inicio de los síntomas?",
-        "srcAudio": "",
-        "respuestas": [
-          {
-            "respuesta": "Preguntas abiertas",
-            "esCorrecta": true,
-            "retroalimentacion": "Correcto: las preguntas abiertas permiten que el paciente se explaye.",
-            "srcAudio": ""
-          },
-          {
-            "respuesta": "Preguntas de sí o no",
-            "esCorrecta": false,
-            "retroalimentacion": "Incorrecto: limitan la información.",
-            "srcAudio": ""
-          },
-          {
-            "respuesta": "Interpretaciones tempranas",
-            "esCorrecta": false,
-            "retroalimentacion": "Incorrecto: es prematuro interpretar.",
-            "srcAudio": ""
-          },
-          {
-            "respuesta": "Cambiar de tema",
-            "esCorrecta": false,
-            "retroalimentacion": "Incorrecto: se pierde información relevante.",
-            "srcAudio": ""
-          }
-        ]
-      }
+      "caso": 4
     },
     {
       "orden": 12,
-      "contenido": "Desde hace unos tres meses, más o menos.",
+      "contenido": "Soy Gestora de marca de una cadena de farmacias reconocidas en nuestra ciudad.",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Paciente",
+      "personaje": "Paola (Paciente)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 13,
-      "contenido": "¿Ha notado cambios en las actividades que disfrutaba?",
+      "contenido": "Perfecto, Paola. Cuéntame, ¿cómo te sientes hoy?",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Terapeuta",
+      "personaje": "Fernando (Terapeuta)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 14,
-      "contenido": "Ya no tengo ganas de hacer lo que antes me gustaba.",
+      "contenido": "Estoy un poco preocupada, la verdad. Últimamente he estado experimentando una sensación de opresión en el pecho y dificultad para respirar.",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Paciente",
+      "personaje": "Paola (Paciente)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 15,
-      "contenido": "¿Y cómo ha estado su energía durante el día?",
+      "contenido": "Entiendo, eso suena preocupante. ¿Desde cuándo has estado sintiendo estos síntomas de opresión en el pecho y la dificultad para respirar?",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Terapeuta",
+      "personaje": "Fernando (Terapeuta)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 16,
-      "contenido": "Me siento agotada todo el tiempo.",
+      "contenido": "Diría que empezaron hace un par de semanas, pero han ido empeorando gradualmente.",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Paciente",
+      "personaje": "Paola (Paciente)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 17,
-      "contenido": "Entiendo. ¿Puede contarme un poco más?",
+      "contenido": "¿Has notado si algo en particular desencadenó estos síntomas?",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Terapeuta",
+      "personaje": "Fernando (Terapeuta)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 18,
-      "contenido": "Sí... a veces me cuesta explicarlo.",
+      "contenido": "Pues, mi trabajo ha estado muy estresante últimamente.",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Paciente",
+      "personaje": "Paola (Paciente)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 19,
-      "contenido": "Entiendo. ¿Puede contarme un poco más?",
+      "contenido": "Comprendo. ¿Cómo te sientes emocionalmente con respecto a todo esto?",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Terapeuta",
+      "personaje": "Fernando (Terapeuta)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 20,
-      "contenido": "Sí... a veces me cuesta explicarlo.",
+      "contenido": "Me siento abrumada, realmente. A veces tengo dificultades para concentrarme en el trabajo y me siento constantemente preocupada por el futuro.",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Paciente",
-      "esImportante": false,
+      "personaje": "Paola (Paciente)",
+      "esImportante": true,
       "caso": 4
     },
     {
       "orden": 21,
-      "contenido": "Entiendo. ¿Puede contarme un poco más?",
+      "contenido": "Entiendo. ¿Has notado algún cambio en tu rutina diaria o en tu comportamiento?",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Terapeuta",
+      "personaje": "Fernando (Terapeuta)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 22,
-      "contenido": "Sí... a veces me cuesta explicarlo.",
+      "contenido": "Sí, he estado teniendo problemas para conciliar el sueño por las noches, y cuando finalmente lo logro, tengo pesadillas frecuentes que me despiertan.",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Paciente",
-      "esImportante": false,
+      "personaje": "Paola (Paciente)",
+      "esImportante": true,
       "caso": 4
     },
     {
       "orden": 23,
-      "contenido": "Entiendo. ¿Puede contarme un poco más?",
+      "contenido": "¿Has buscado algún tipo de ayuda o tratamiento para manejar estos síntomas?",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Terapeuta",
+      "personaje": "Fernando (Terapeuta)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 24,
-      "contenido": "Sí... a veces me cuesta explicarlo.",
+      "contenido": "Doctor, es la primera vez que busco ayuda psicológica ya que realmente los síntomas que le mencioné están causando un malestar significativo en mi trabajo.",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Paciente",
+      "personaje": "Paola (Paciente)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 25,
-      "contenido": "Entiendo. ¿Puede contarme un poco más?",
+      "contenido": "Entiendo Paola, es muy importante que hayas podido identificar aquellos aspectos que están causando malestar en tu vida, y me alegro que hayas tomado esta decisión de poder buscar ayuda profesional. ¿Hay algo más que quieras compartir conmigo sobre cómo te has estado sintiendo?",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Terapeuta",
+      "personaje": "Fernando (Terapeuta)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 26,
-      "contenido": "Sí... a veces me cuesta explicarlo.",
+      "contenido": "Sí, siento que estoy perdiendo interés en las cosas que solían gustarme, como salir con amigos o disfrutar de pasatiempos. Me siento un poco desconectada de todo.",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Paciente",
-      "esImportante": false,
+      "personaje": "Paola (Paciente)",
+      "esImportante": true,
       "caso": 4
     },
     {
       "orden": 27,
-      "contenido": "Entiendo. ¿Puede contarme un poco más?",
+      "contenido": "Gracias por compartir eso, Paola. Es importante abordar estos sentimientos también. ¿Hay algo más que te preocupe en este momento?",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Terapeuta",
+      "personaje": "Fernando (Terapeuta)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 28,
-      "contenido": "Sí... a veces me cuesta explicarlo.",
+      "contenido": "Quisiera comentarle que últimamente he tenido pensamientos relacionados con la muerte como que ya no quisiera seguir viviendo.",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Paciente",
-      "esImportante": false,
+      "personaje": "Paola (Paciente)",
+      "esImportante": true,
       "caso": 4
     },
     {
       "orden": 29,
-      "contenido": "Entiendo. ¿Puede contarme un poco más?",
+      "contenido": "Me preocupa mucho escuchar que has tenido pensamientos relacionados a la muerte. Quiero que sepas que estás en un lugar seguro y que estoy aquí para ayudarte en lo que necesites.",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Terapeuta",
+      "personaje": "Fernando (Terapeuta)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 30,
       "contenido": "Gracias, doctor. A veces siento que no puedo controlar estos pensamientos y emociones, los cuales me hacen sentir sumamente desanimada.",
-      "tienePregunta": false,
-      "preguntaId": "",
-      "personaje": "Paciente",
-      "esImportante": false,
-      "caso": 4
-    },
-    {
-      "orden": 31,
-      "contenido": "",
       "tienePregunta": true,
       "preguntaId": "OWCRdkqf2t37Y4hrXtXl",
-      "personaje": "Terapeuta",
-      "esImportante": false,
+      "personaje": "Paola (Paciente)",
+      "esImportante": true,
       "caso": 4,
       "pregunta": {
         "calificacion": 1,
         "id": "OWCRdkqf2t37Y4hrXtXl",
         "tieneDialogo": false,
-        "personajePregunta": "Terapeuta",
-        "pregunta": "La paciente empieza a llorar. ¿Qué debe hacer el terapeuta?",
-        "srcAudio": "",
+        "personajePregunta": "Fernando (Terapeuta)",
+        "pregunta": "¿Qué se debe realizar en un caso como este?",
+        "srcAudio": "AudiosPreguntas/Pregunta3",
         "respuestas": [
+          {
+            "respuesta": "Ofrecerle un pañuelo y esperar a la paciente hasta que deje de llorar",
+            "esCorrecta": false,
+            "retroalimentacion": "Incorrecto, se debe dar el espacio correspondiente a la paciente para que se desahogue, sin embargo, se podría complementar con palabras que hagan tranquilizar a la paciente mostrándole empatía.",
+            "srcAudio": "AudioRetroalimentacion/Pregunta3R1"
+          },
+          {
+            "respuesta": "Decirle que deje de llorar",
+            "esCorrecta": false,
+            "retroalimentacion": "(PENDIENTE: no se vio en el video, pedir al docente)",
+            "srcAudio": "AudioRetroalimentacion/Pregunta3R2"
+          },
           {
             "respuesta": "Dar contención emocional a la paciente ",
             "esCorrecta": true,
-            "retroalimentacion": "Correcto: se valida la emoción y se brinda contención.",
-            "srcAudio": ""
+            "retroalimentacion": "Correcto, por medio de esta técnica mostramos empatía hacia los sentimientos de la persona, validando sus emociones y ofreciendo apoyo práctico.",
+            "srcAudio": "AudioRetroalimentacion/Pregunta3R3"
           },
           {
-            "respuesta": "Continuar con la siguiente pregunta",
+            "respuesta": "No hacer nada y dejar que llore",
             "esCorrecta": false,
-            "retroalimentacion": "Incorrecto: ignora el estado emocional de la paciente.",
-            "srcAudio": ""
-          },
-          {
-            "respuesta": "Terminar la sesión",
-            "esCorrecta": false,
-            "retroalimentacion": "Incorrecto: no es necesario interrumpir la entrevista.",
-            "srcAudio": ""
+            "retroalimentacion": "(PENDIENTE: no se vio en el video, pedir al docente)",
+            "srcAudio": "AudioRetroalimentacion/Pregunta3R4"
           }
         ]
       }
     },
     {
-      "orden": 32,
-      "contenido": "Sí... a veces me cuesta explicarlo.",
+      "orden": 31,
+      "contenido": "Entiendo que estás pasando por un momento muy difícil. Es completamente comprensible sentirse abrumada por todo lo que estás experimentando. Quiero que sepas que hay formas de manejar estos sentimientos y que podemos trabajar juntos para encontrar una solución. ¿Cómo te hace sentir esta situación?",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Paciente",
+      "personaje": "Fernando (Terapeuta)",
       "esImportante": false,
       "caso": 4
     },
     {
-      "orden": 33,
-      "contenido": "Entiendo. ¿Puede contarme un poco más?",
+      "orden": 32,
+      "contenido": "Me siento devastada. Me cuesta levantarme de la cama por las mañanas, y siento que no soy capaz de hacer las tareas que solía hacer con facilidad. Además, me siento culpable por no poder ser la persona que solía ser.",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Terapeuta",
+      "personaje": "Paola (Paciente)",
+      "esImportante": true,
+      "caso": 4
+    },
+    {
+      "orden": 33,
+      "contenido": "¿Has notado algún cambio en tu apetito o en tu aspecto físico?",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Fernando (Terapeuta)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 34,
-      "contenido": "Gracias por compartirlo. Hagamos una pausa breve y luego continuamos.",
+      "contenido": "Sí, he perdido bastante peso sin intentarlo, y apenas tengo energía para hacer ejercicio o cualquier actividad física.",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Terapeuta",
+      "personaje": "Paola (Paciente)",
+      "esImportante": true,
+      "caso": 4
+    },
+    {
+      "orden": 35,
+      "contenido": "Comprendo, Paola. Reconozco que estás atravesando un momento difícil, pero es importante recordar que todo esto es parte de un proceso y que las cosas mejorarán. Coméntame, ¿Cómo te sientes?",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Fernando (Terapeuta)",
       "esImportante": false,
       "caso": 4
+    },
+    {
+      "orden": 36,
+      "contenido": "Me siento mucho mejor, doctor. Poder hablar con alguien y desahogarme me ha hecho sentir más aliviada.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Paola (Paciente)",
+      "esImportante": false,
+      "caso": 4
+    },
+    {
+      "orden": 37,
+      "contenido": "Me alegra escuchar eso, Paola. Creo que sería bueno dejarlo aquí por hoy y vernos la semana que viene. También en nuestra próxima sesión, me gustaría aplicarte un test para entender mejor cómo te sientes y qué necesitas. ¿Te parece bien?",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Fernando (Terapeuta)",
+      "esImportante": false,
+      "caso": 4
+    },
+    {
+      "orden": 38,
+      "contenido": "Si doctor está bien",
+      "tienePregunta": true,
+      "preguntaId": "c4-p4",
+      "personaje": "Paola (Paciente)",
+      "esImportante": false,
+      "caso": 4,
+      "pregunta": {
+        "calificacion": 1,
+        "id": "c4-p4",
+        "tieneDialogo": false,
+        "personajePregunta": "Fernando (Terapeuta)",
+        "pregunta": "¿Qué información relevante le faltó recabar al terapeuta?",
+        "srcAudio": "AudiosPreguntas/Pregunta4",
+        "respuestas": [
+          {
+            "respuesta": "Antecedentes no patológicos, Antecedentes judiciales, Antecedentes biológicos",
+            "esCorrecta": false,
+            "retroalimentacion": "(PENDIENTE: no se vio en el video, pedir al docente)",
+            "srcAudio": "AudioRetroalimentacion/Pregunta4R1"
+          },
+          {
+            "respuesta": "Situación Socioeconómica, Información relacionada al lugar donde vive, Antecedentes de su entorno social",
+            "esCorrecta": false,
+            "retroalimentacion": "(PENDIENTE: no se vio en el video, pedir al docente)",
+            "srcAudio": "AudioRetroalimentacion/Pregunta4R2"
+          },
+          {
+            "respuesta": "Exámenes neurofisiológicos, Antecedentes familiares, Historial prenatal.",
+            "esCorrecta": true,
+            "retroalimentacion": "Correcto, mediante esta información proporcionada por el paciente se podría descartar lesiones durante el embarazo de la madre o daños físicos como lesiones cerebrales. Además, se podría descartar el padecimiento de algún trastorno psicológico en su familia.",
+            "srcAudio": "AudioRetroalimentacion/Pregunta4R3"
+          }
+        ]
+      }
     }
   ],
   "Desarrollo": [
     {
       "orden": 1,
-      "contenido": "(Datos de prueba) Continuemos. Pase y tome asiento, por favor.",
+      "contenido": "Buenas tardes Paola, adelante toma asiento.",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Terapeuta",
+      "personaje": "Fernando (Terapeuta)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 2,
-      "contenido": "Gracias.",
+      "contenido": "Buenas tardes Dr. muchas gracias",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Paciente",
+      "personaje": "Paola (Paciente)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 3,
-      "contenido": "¿Cómo ha estado su sueño en las últimas semanas?",
+      "contenido": "Coméntame Paola, ¿Cómo te sientes el día de hoy?",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Terapeuta",
+      "personaje": "Fernando (Terapeuta)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 4,
-      "contenido": "Me cuesta dormir, me despierto varias veces en la noche.",
+      "contenido": "Hoy me siento regular, aunque me gustaría sentirme mejor.",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Paciente",
+      "personaje": "Paola (Paciente)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 5,
-      "contenido": "",
-      "tienePregunta": true,
-      "preguntaId": "prueba-c4-p3",
-      "personaje": "Terapeuta",
+      "contenido": "Tranquila, conforme avancemos con nuestras sesiones te sentirás mejor.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Fernando (Terapeuta)",
       "esImportante": false,
-      "caso": 4,
-      "pregunta": {
-        "calificacion": 1,
-        "id": "prueba-c4-p3",
-        "tieneDialogo": false,
-        "personajePregunta": "Terapeuta",
-        "pregunta": "¿Qué instrumento es adecuado para medir la severidad de la depresión?",
-        "srcAudio": "",
-        "respuestas": [
-          {
-            "respuesta": "Inventario de Depresión de Beck",
-            "esCorrecta": true,
-            "retroalimentacion": "Correcto: el BDI-II mide la severidad de los síntomas depresivos.",
-            "srcAudio": ""
-          },
-          {
-            "respuesta": "Test de Rorschach",
-            "esCorrecta": false,
-            "retroalimentacion": "Incorrecto: es una prueba proyectiva de personalidad.",
-            "srcAudio": ""
-          },
-          {
-            "respuesta": "Escala de inteligencia de Wechsler",
-            "esCorrecta": false,
-            "retroalimentacion": "Incorrecto: evalúa capacidad intelectual.",
-            "srcAudio": ""
-          },
-          {
-            "respuesta": "Test de Bender",
-            "esCorrecta": false,
-            "retroalimentacion": "Incorrecto: evalúa maduración visomotora.",
-            "srcAudio": ""
-          }
-        ]
-      }
+      "caso": 4
     },
     {
       "orden": 6,
-      "contenido": "¿Y su apetito?",
+      "contenido": "Eso espero doctor.",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Terapeuta",
+      "personaje": "Paola (Paciente)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 7,
-      "contenido": "He comido menos, no tengo hambre.",
+      "contenido": "Estimada Paola, como te comenté en la sesión anterior, hoy voy a realizarte un test denominado “Inventario de Beck”, consta de 21 grupos de afirmaciones, el formato de los ítems es de tipo Likert con cuatro categorías de respuesta ordenadas que se codifican de 0 hasta 3.",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Paciente",
+      "personaje": "Fernando (Terapeuta)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 8,
-      "contenido": "Le voy a pedir que complete un cuestionario breve.",
+      "contenido": "Para esto, debes elegir la opción que mejor describa el modo como se ha sentido las últimas dos semanas, incluyendo el día de hoy. ¿Tienes alguna duda?",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Terapeuta",
+      "personaje": "Fernando (Terapeuta)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 9,
-      "contenido": "Está bien.",
+      "contenido": "No ninguna.",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Paciente",
+      "personaje": "Paola (Paciente)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 10,
-      "contenido": "Gracias. ¿Le cuesta concentrarse en sus actividades?",
+      "contenido": "Perfecto Paola, puedes comenzar a responder el test. No te preocupes por el tiempo, ya que no hay límite. Si tienes alguna pregunta o duda acerca del test, no dudes en consultarme.",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Terapeuta",
+      "personaje": "Fernando (Terapeuta)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 11,
-      "contenido": "Sí, me distraigo con facilidad.",
+      "contenido": "Listo Doctor ya terminé.",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Paciente",
+      "personaje": "Paola (Paciente)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 12,
-      "contenido": "Entiendo. Revisaremos sus respuestas juntos.",
+      "contenido": "Gracias Paola, ¿Tienes dudas o preguntas?",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Terapeuta",
+      "personaje": "Fernando (Terapeuta)",
+      "esImportante": false,
+      "caso": 4
+    },
+    {
+      "orden": 13,
+      "contenido": "No doctor, ninguna.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Paola (Paciente)",
+      "esImportante": false,
+      "caso": 4
+    },
+    {
+      "orden": 14,
+      "contenido": "Entendido, Paola. Me gustaría finalizar esta sesión y planificar otra para la próxima semana. En esa ocasión, concluiremos el proceso de la entrevista y te proporcionaré información sobre los resultados del test.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Fernando (Terapeuta)",
+      "esImportante": false,
+      "caso": 4
+    },
+    {
+      "orden": 15,
+      "contenido": "Listo doctor nos vemos la próxima semana.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Paola (Paciente)",
       "esImportante": false,
       "caso": 4
     }
@@ -550,49 +614,157 @@
   "Final": [
     {
       "orden": 1,
-      "contenido": "(Datos de prueba) Hemos llegado al final de la sesión de hoy.",
+      "contenido": "Buenas tardes Paola, coménteme ¿cómo se ha sentido?",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Terapeuta",
+      "personaje": "Fernando (Terapeuta)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 2,
-      "contenido": "Gracias por escucharme.",
+      "contenido": "Buenas tardes Dr. me siento un poco ansiosa por saber los resultados del test aplicado anteriormente.",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Paciente",
+      "personaje": "Paola (Paciente)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 3,
-      "contenido": "Con lo que conversamos, le propongo continuar con sesiones semanales.",
+      "contenido": "Entiendo, Paola. Por eso, en esta sesión, me gustaría compartir contigo los resultados que hemos obtenido a lo largo de todas nuestras sesiones. ¿Te parece bien?",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Terapeuta",
+      "personaje": "Fernando (Terapeuta)",
       "esImportante": false,
       "caso": 4
     },
     {
       "orden": 4,
-      "contenido": "Me parece bien.",
+      "contenido": "Claro Doctor.",
+      "tienePregunta": true,
+      "preguntaId": "c4-p5",
+      "personaje": "Paola (Paciente)",
+      "esImportante": false,
+      "caso": 4,
+      "pregunta": {
+        "calificacion": 1,
+        "id": "c4-p5",
+        "tieneDialogo": false,
+        "personajePregunta": "Fernando (Terapeuta)",
+        "pregunta": "De acuerdo con los resultados obtenidos en el Inventario de Beck y la ficha de criterios diagnósticos. ¿Cuál sería el diagnóstico presuntivo del paciente?",
+        "srcAudio": "AudiosPreguntas/Pregunta7",
+        "respuestas": [
+          {
+            "respuesta": "Depresión moderada",
+            "esCorrecta": false,
+            "retroalimentacion": "(PENDIENTE: no se vio en el video, pedir al docente)",
+            "srcAudio": "AudioRetroalimentacion/Pregunta7R1"
+          },
+          {
+            "respuesta": "Depresión grave.",
+            "esCorrecta": true,
+            "retroalimentacion": "Correcto. Se identificaron solo 8 de 9 criterios diagnósticos establecidos en el Manual Diagnóstico DSM-V-TR. Adicionalmente, en el Inventario de Depresión de Beck, obtuvo una puntuación de 32, respaldando el diagnóstico mencionado.",
+            "srcAudio": "AudioRetroalimentacion/Pregunta7R2"
+          },
+          {
+            "respuesta": "Depresión leve",
+            "esCorrecta": false,
+            "retroalimentacion": "(PENDIENTE: no se vio en el video, pedir al docente)",
+            "srcAudio": "AudioRetroalimentacion/Pregunta7R3"
+          }
+        ]
+      }
+    },
+    {
+      "orden": 5,
+      "contenido": "Te comento Paola, luego de haber analizado la información que me comentaste en la primera sesión y contrastarla con la puntuación obtenida en el test, se pudo llegar a la conclusión que estás presentando un cuadro de depresión grave.",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Paciente",
+      "personaje": "Fernando (Terapeuta)",
       "esImportante": false,
       "caso": 4
     },
     {
-      "orden": 5,
-      "contenido": "Nos vemos la próxima semana. Cuídese mucho.",
+      "orden": 6,
+      "contenido": "Esto indica una afectación profunda en tu vida diaria y bienestar emocional. Cabe destacar que, para diagnosticar un trastorno depresivo a una persona, esta debe presentar al menos cinco de los siguientes síntomas durante un período mínimo de dos semanas.",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Terapeuta",
+      "personaje": "Fernando (Terapeuta)",
+      "esImportante": false,
+      "caso": 4
+    },
+    {
+      "orden": 7,
+      "contenido": "Estado de ánimo deprimido, marcada disminución del interés o placer en las actividades, pérdida o aumento significativo de peso, insomnio o hipersomnia, fatiga o pérdida de energía, sentimientos de inutilidad o culpa excesiva, disminución de la capacidad para concentrarse o tomar decisiones, y pensamientos recurrentes de muerte o ideación suicida.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Fernando (Terapeuta)",
+      "esImportante": false,
+      "caso": 4
+    },
+    {
+      "orden": 8,
+      "contenido": "Entiendo doctor",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Paola (Paciente)",
+      "esImportante": false,
+      "caso": 4
+    },
+    {
+      "orden": 9,
+      "contenido": "Por esta razón, es importante referirte a un especialista para abordar de manera más efectiva tus síntomas. En situaciones como esta, suele ser importante un tratamiento integral para tratar los síntomas relacionados a la depresión. Si estás interesada en continuar con el proceso, cuento con un profesional que podría encargarse de tu tratamiento. ¿Te gustaría recibir sus datos de contacto?",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Fernando (Terapeuta)",
+      "esImportante": false,
+      "caso": 4
+    },
+    {
+      "orden": 10,
+      "contenido": "Sí doctor me gustaría continuar, así que estaría agradecida si me ayuda con eso.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Paola (Paciente)",
+      "esImportante": false,
+      "caso": 4
+    },
+    {
+      "orden": 11,
+      "contenido": "Por supuesto, Paola. De todos modos, me comunicaré con él para discutir tu caso. ¿Hay algo más en lo que pueda asistirte o alguna otra pregunta que tengas?",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Fernando (Terapeuta)",
+      "esImportante": false,
+      "caso": 4
+    },
+    {
+      "orden": 12,
+      "contenido": "No doctor eso sería todo, muchas gracias.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Paola (Paciente)",
+      "esImportante": false,
+      "caso": 4
+    },
+    {
+      "orden": 13,
+      "contenido": "Gracias doctor, hasta luego.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Paola (Paciente)",
+      "esImportante": false,
+      "caso": 4
+    },
+    {
+      "orden": 14,
+      "contenido": "No hay de qué, Paola. Y bueno, eso sería todo por hoy. Espero que todo vaya bien en tu proceso.",
+      "tienePregunta": false,
+      "preguntaId": "",
+      "personaje": "Fernando (Terapeuta)",
       "esImportante": false,
       "caso": 4
     }
-  ],
-  "_nota": "DATOS DE PRUEBA para el modo desarrollador (#26). No es el guion clínico real: reemplazar con el contenido de Firestore cuando la API vuelva a responder."
+  ]
 }
