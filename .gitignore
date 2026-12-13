@@ -134,3 +134,11 @@ STUDY_NOTES_*.md
 # Token de autenticación de campus3d (#14): nunca subirlo
 /Assets/Resources/Config/WebServiceConfig.json
 /Assets/Resources/Config/WebServiceConfig.json.meta
+
+# Firebase (#44): configuración del proyecto y claves de servicio, nunca subirlas
+/Assets/Resources/Config/FirebaseConfig.json
+/Assets/Resources/Config/FirebaseConfig.json.meta
+*serviceAccount*.json
+*service-account*.json
+*firebase-adminsdk*.json
+__pycache__/
