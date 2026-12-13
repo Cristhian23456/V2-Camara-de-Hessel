@@ -131,14 +131,14 @@ public class BeckInventory : MonoBehaviour
         if (resultadoIngresado != puntajeCorrecto)
         {
             MostrarAlerta("Los criterios no coinciden, realiza bien el conteo.", false);
-            calificacion.decrementar(calificacion.valorIncorrecto);
+            calificacion.decrementar(calificacion.valorIncorrecto, RubricaCaso.INVENTARIO_BECK);
         }
         else
         {
             if (estado == true)
             {
-                calificacion.incrementar(calificacion.valorPregunta);
-                calificacion.incrementarFinal(calificacion.valorPregunta);
+                calificacion.incrementar(calificacion.valorPregunta, RubricaCaso.INVENTARIO_BECK);
+                calificacion.incrementarFinal(calificacion.valorPregunta, RubricaCaso.INVENTARIO_BECK);
                 calificacion.incrementarContador();
                 estado = false;
             }

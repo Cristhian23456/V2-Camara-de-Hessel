@@ -140,7 +140,7 @@ public class FichaDiagnostico : MonoBehaviour
         if (criteriosObservados != criteriosIngresados)
         {
             MostrarAlerta($"Has seleccionado {criteriosObservados} criterios, pero escribiste {criteriosIngresados}. Revisa la ficha.", false);
-            calificacion.decrementar(calificacion.valorIncorrecto);
+            calificacion.decrementar(calificacion.valorIncorrecto, RubricaCaso.FICHA_DSM);
         }
         else
         {
@@ -154,8 +154,8 @@ public class FichaDiagnostico : MonoBehaviour
                         MostrarAlerta("Felicitaciones, has realizado correctamente el conteo de los criterios del DSM-V TR", true);
                         if (estado)
                         {
-                            calificacion.incrementar(calificacion.valorPregunta);
-                            calificacion.incrementarFinal(calificacion.valorPregunta);
+                            calificacion.incrementar(calificacion.valorPregunta, RubricaCaso.FICHA_DSM);
+                            calificacion.incrementarFinal(calificacion.valorPregunta, RubricaCaso.FICHA_DSM);
                             calificacion.incrementarContador();
                             estado = false;
                             
@@ -180,8 +180,8 @@ public class FichaDiagnostico : MonoBehaviour
                         MostrarAlerta("Felicitaciones, has realizado correctamente el conteo de los criterios del DSM-V TR", true);
                         if (estado)
                         {
-                            calificacion.incrementar(calificacion.valorPregunta);
-                            calificacion.incrementarFinal(calificacion.valorPregunta);
+                            calificacion.incrementar(calificacion.valorPregunta, RubricaCaso.FICHA_DSM);
+                            calificacion.incrementarFinal(calificacion.valorPregunta, RubricaCaso.FICHA_DSM);
                             calificacion.incrementarContador();
                             estado = false;
                             
@@ -298,7 +298,7 @@ public class FichaDiagnostico : MonoBehaviour
             {
                 MostrarAlerta("Los criterios que seleccionaste no están de acuerdo con el caso clínico.", false);
                 esCorrecta = false;
-                calificacion.decrementar(calificacion.valorIncorrecto);
+                calificacion.decrementar(calificacion.valorIncorrecto, RubricaCaso.FICHA_DSM);
                 break;
             }
         }
@@ -330,7 +330,7 @@ public class FichaDiagnostico : MonoBehaviour
                 panelAlerta.SetActive(true);
                 txtObservacion.text = "Los criterios que seleccionaste no están de acuerdo con el caso clínico.";
                 esCorrecta = false;
-                calificacion.decrementar(calificacion.valorIncorrecto);
+                calificacion.decrementar(calificacion.valorIncorrecto, RubricaCaso.FICHA_DSM);
                 break;
             }
         }
