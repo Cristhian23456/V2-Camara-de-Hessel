@@ -7,11 +7,15 @@ public class MovimientoInteractivo : MonoBehaviour
     [SerializeField] private GameObject grupo;
     [SerializeField] private GameObject mensajes;
     [SerializeField] private PlayerController playerController;
+    [Tooltip("Paredes invisibles que encierran al jugador durante el tutorial. Se quitan al terminarlo para poder recorrer todo el edificio.")]
+    [SerializeField] private GameObject[] paredesTutorial = new GameObject[0];
 
     /// <summary>Lleva al jugador desde el pasillo del tutorial al vestíbulo del laboratorio.</summary>
     public void teletransprote()
     {
         if (grupo != null) grupo.SetActive(false);
+        foreach (GameObject pared in paredesTutorial)
+            if (pared != null) pared.SetActive(false);
         Time.timeScale = 1;
         if (mensajes != null) mensajes.SetActive(false);
 

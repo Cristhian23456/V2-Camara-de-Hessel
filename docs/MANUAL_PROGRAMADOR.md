@@ -99,6 +99,9 @@ El usuario se acepta como `usuario` o como `usuario@utpl.edu.ec`, y se envía si
 | --- | --- |
 | `CamaraEnVivo` | Renderiza la sala de entrevista en una `RenderTexture` para el monitor de la sala de control |
 | `ConsentimientoFirma` + `LienzoFirma` | Documento de consentimiento informado que el estudiante firma dibujando. La UI se construye en tiempo de ejecución |
+| Objeto `RecorridoEdificio` (SampleScene) | Colliders invisibles: rampas sobre los dos tramos de la escalera y límites del patio trasero, donde se acaba el piso |
+| `MovimientoInteractivo.paredesTutorial` | Paredes invisibles que encierran al jugador en el tutorial; se quitan al terminarlo |
+| `RescateCaida` | Devuelve al jugador al último punto seguro si cae al vacío |
 | `AreaRestringida` + `AvisoUI` | Avisos tipo toast al acercarse a una puerta restringida |
 
 ### 4.4 Arquitectura nueva sin conectar
