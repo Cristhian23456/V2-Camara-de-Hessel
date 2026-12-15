@@ -104,6 +104,7 @@ El usuario se acepta como `usuario` o como `usuario@utpl.edu.ec`, y se envía si
 | `MovimientoInteractivo.paredesTutorial` | Paredes invisibles que encierran al jugador en el tutorial; se quitan al terminarlo |
 | `RescateCaida` | Devuelve al jugador al último punto seguro si cae al vacío |
 | `AreaRestringida` + `AvisoUI` | Avisos tipo toast al acercarse a una puerta restringida |
+| `PublicoObservacion` (prefab en `Prefabs/Observacion/`) | Las 7 personas sentadas en la sala de Observación. Para mover a alguien se mueve su `Asiento_N`; para cambiar el modelo se reemplaza el hijo del asiento |
 
 ### 4.4 Arquitectura nueva sin conectar
 
