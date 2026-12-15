@@ -1,0 +1,52 @@
+rules_version = '2';
+
+// Reglas de la base temporal del simulador (#44 · B21).
+// - Casos: el juego solo lee. El contenido se sube con importar_casos.py (clave de servicio),
+//   que no pasa por estas reglas.
+// - Intentos: el juego solo crea los suyos. No puede listarlos, cambiarlos ni borrarlos:
+//   tienen nombre y cédula del estudiante. El docente los consulta en la consola de Firebase.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function conSesion() {
+      return request.auth != null;
+    }
+
+    match /casos/{caso} {
+      allow read: if conSesion();
+
+      match /dialogos/{id} {
+        allow read: if conSesion();
+      }
+      match /preguntas/{id} {
+        allow read: if conSesion();
+      }
+    }
+
+    match /intentos/{id} {
+      allow create: if conSesion() && intentoValido(request.resource.data);
+      // Solo para comprobar si un reenvío ya había quedado guardado.
+      allow get: if conSesion() && resource.data.uid == request.auth.uid;
+    }
+
+    function intentoValido(d) {
+      return d.keys().hasOnly(camposIntento()) && d.keys().hasAll(camposIntento())
+        && d.uid == request.auth.uid
+        && d.usuario is string && d.usuario.size() > 0 && d.usuario.size() <= 100
+        && d.nombre is string && d.nombre.size() <= 200
+        && d.cedula is string && d.cedula.size() <= 20
+        && d.caso is int && d.caso in [1, 4]
+        && d.modo is string && d.modo.size() <= 30
+        && d.fechaInicio is timestamp
+        && d.fechaFin is timestamp && d.fechaFin >= d.fechaInicio
+        && d.nota is number && d.nota >= 0 && d.nota <= 10
+        && d.porcentaje is number && d.porcentaje >= 0 && d.porcentaje <= 100
+        && d.respuestas is list && d.respuestas.size() <= 200;
+    }
+
+    function camposIntento() {
+      return ['uid', 'usuario', 'nombre', 'cedula', 'caso', 'modo',
+              'fechaInicio', 'fechaFin', 'nota', 'porcentaje', 'respuestas'];
+    }
+  }
+}

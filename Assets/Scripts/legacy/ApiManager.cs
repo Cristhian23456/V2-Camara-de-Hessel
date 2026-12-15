@@ -121,11 +121,19 @@ public class ApiManager : MonoBehaviour
         // Modo desarrollador (#26): sin red, directo desde los datos locales
         if (ModoDesarrollo.Activo)
         {
-            Debug.LogWarning($"{LogTag} Modo desarrollador: se cargan los datos locales del caso {nroCaso} sin llamar a la API.");
-            CargarFaseLocal("Inicial", d => { dialogosList = d; DialogosCargadosEvent?.Invoke(d); }, "modo desarrollador");
-            CargarFaseLocal("Desarrollo", d => { dialogosListDes = d; DialogosCargadosDesarrolladoEvent?.Invoke(d); }, "modo desarrollador");
-            CargarFaseLocal("Final", d => { dialogosListFin = d; DialogosCargadosFinalEvent?.Invoke(d); }, "modo desarrollador");
+            CargarTodoLocal("modo desarrollador");
             return;
+        }
+
+        // La fuente se elige en StreamingAssets/Config/fuente_datos.json (#44 · B21)
+        switch (FuenteDatos.Actual)
+        {
+            case TipoFuente.Local:
+                CargarTodoLocal("fuente_datos.json = local");
+                return;
+            case TipoFuente.Firebase:
+                StartCoroutine(CargarDesdeFirebase());
+                return;
         }
 
         Debug.Log("Cargando dinámicamente recursos de diálogos desde la API para el caso: " + nroCaso);
@@ -147,6 +155,43 @@ public class ApiManager : MonoBehaviour
             Debug.Log("Diálogos final cargados: " + dialogosListFin.Count);
             DialogosCargadosFinalEvent?.Invoke(dialogosListFin);
         }));
+    }
+
+    // =====================================================================
+    //  FIREBASE (#44 · B21)
+    // =====================================================================
+    private IEnumerator CargarDesdeFirebase()
+    {
+        var contenido = new FirebaseClient.ContenidoCaso();
+        FirebaseConfig config = FirebaseConfig.Cargar();
+        if (config != null)
+            yield return new FirebaseClient(config).LeerCaso(nroCaso, contenido);
+        else
+            contenido.MensajeUsuario = "Falta configurar la base de datos del juego. Avisa al docente.";
+
+        if (contenido.Exito)
+        {
+            EntregarInicial(contenido.Inicial);
+            EntregarDesarrollo(contenido.Desarrollo);
+            EntregarFinal(contenido.Final);
+            yield break;
+        }
+
+        FallarOUsarRespaldo(nroCaso, "Inicial", contenido.MensajeUsuario, EntregarInicial);
+        FallarOUsarRespaldo(nroCaso, "Desarrollo", contenido.MensajeUsuario, EntregarDesarrollo);
+        FallarOUsarRespaldo(nroCaso, "Final", contenido.MensajeUsuario, EntregarFinal);
+    }
+
+    private void EntregarInicial(List<Dialogos> d) { dialogosList = d; DialogosCargadosEvent?.Invoke(d); }
+    private void EntregarDesarrollo(List<Dialogos> d) { dialogosListDes = d; DialogosCargadosDesarrolladoEvent?.Invoke(d); }
+    private void EntregarFinal(List<Dialogos> d) { dialogosListFin = d; DialogosCargadosFinalEvent?.Invoke(d); }
+
+    private void CargarTodoLocal(string motivo)
+    {
+        Debug.LogWarning($"{LogTag} Se cargan los datos locales del caso {nroCaso}, sin red ({motivo}).");
+        CargarFaseLocal("Inicial", EntregarInicial, motivo, true);
+        CargarFaseLocal("Desarrollo", EntregarDesarrollo, motivo, true);
+        CargarFaseLocal("Final", EntregarFinal, motivo, true);
     }
 
     /// <summary>
@@ -503,11 +548,11 @@ public class ApiManager : MonoBehaviour
         NotificarFallo(fase, mensajeUsuario);
     }
 
-    private bool CargarFaseLocal(string fase, Action<List<Dialogos>> callback, string motivo)
+    private bool CargarFaseLocal(string fase, Action<List<Dialogos>> callback, string motivo, bool avisarSiFalta = false)
     {
         if (!ModoDesarrollo.IntentarCargarFase(nroCaso, fase, out List<Dialogos> locales))
         {
-            if (ModoDesarrollo.Activo) NotificarFallo(fase, $"No hay datos locales para la fase {fase} (ver StreamingAssets/Respaldo).");
+            if (avisarSiFalta) NotificarFallo(fase, $"No hay datos locales para la fase {fase} (ver StreamingAssets/Respaldo).");
             return false;
         }
 
@@ -522,7 +567,7 @@ public class ApiManager : MonoBehaviour
         if (avisoSinConexionMostrado) return;
         avisoSinConexionMostrado = true;
         AvisoUI.Mostrar("Modo sin conexión",
-            "Se están usando datos locales de prueba, no el contenido del servidor.",
+            "Se están usando los datos locales, no el contenido del servidor.",
             TipoAviso.Advertencia, 8f);
     }
 
