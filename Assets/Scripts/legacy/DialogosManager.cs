@@ -908,7 +908,7 @@ public class DialogosManager : MonoBehaviour
                     calificacion.valorPregunta = cali;
                     if (estado == true)
                     {
-                        calificacion.incrementarFinal(cali);
+                        calificacion.incrementarFinal(cali, RubricaCaso.CriterioPreguntas(fase));
                         calificacion.incrementarContador();
                         estado = false;
                     }
@@ -1081,7 +1081,7 @@ public class DialogosManager : MonoBehaviour
         if (correcto)
         {
             if (vistaFicha != null) vistaFicha.addPregunta(preguntaRe, respuesta, retroalimentacion);
-            if (calificacion != null) calificacion.incrementar(valorSumar);
+            if (calificacion != null) calificacion.incrementar(valorSumar, RubricaCaso.CriterioPreguntas(fase));
             estado = true;
             if (btn_aceptar != null)
             {
@@ -1095,7 +1095,7 @@ public class DialogosManager : MonoBehaviour
         }
         else
         {
-            if (calificacion != null) calificacion.decrementar(caliPorIncorrecto);
+            if (calificacion != null) calificacion.decrementar(caliPorIncorrecto, RubricaCaso.CriterioPreguntas(fase));
             if (btn_aceptar != null)
             {
                 btn_aceptar.onClick.RemoveAllListeners();

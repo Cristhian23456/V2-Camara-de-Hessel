@@ -187,6 +187,26 @@ Los CSV son para Excel en español: separador `;`, coma decimal y UTF-8 con BOM.
 - **Rechazos:** si las reglas lo rechazan (HTTP 400/403), se marca `rechazado` con el motivo en `error_envio` y no se reintenta.
 - **Lo que no se envía:** los intentos del modo desarrollador (`modo = Desarrollador`), los que no tienen usuario y los de casos que no sean 1 o 4.
 
+### 6.2 Rúbrica y resultado (B11 · #47)
+
+La nota de cada caso se define en una rúbrica editable, sin programar: `Assets/Resources/Rubricas/RubricaCaso{N}.asset` (clase `RubricaCaso`, menú *Create ▸ Cámara de Gesell ▸ Rúbrica de caso*). Se carga sola por número de caso.
+
+| Campo | Para qué |
+| --- | --- |
+| `notaMaxima` / `notaAprobacion` | 10 y 7 por defecto |
+| `criterios[]` | `id`, nombre visible, `peso` y tres retroalimentaciones (logro alto, medio y bajo) |
+| `umbralAlto` / `umbralBajo` | logro (0 a 1) que separa las tres retroalimentaciones; 0,8 y 0,5 |
+
+Los `id` de criterio son los que usa el código al sumar o restar puntos en `Calificacion`: `preguntas_inicial`, `preguntas_desarrollo`, `preguntas_final` (`DialogosManager`), `ficha_dsm` (`FichaDiagnostico`), `inventario_beck` (`BeckInventory`) y `categoria_beck` (`FinalizarCaso`). No los cambies.
+
+**Cálculo:**
+- Si **todos los pesos son 0**, la nota es la fórmula histórica: `notaMaxima × puntos / puntos posibles`. Así están las rúbricas de los casos 1 y 4, para que la nota no cambie.
+- Si algún peso es mayor que 0, la nota es el promedio ponderado del logro de cada criterio (puntos / posibles, entre 0 y 1). Los criterios sin actividad en la partida no cuentan.
+
+Al terminar el caso, `FinalizarCaso` guarda el intento (B10), con la nota y el desglose que calcula la rúbrica, y abre `PantallaResultado`. Esa pantalla se arma por código y muestra la nota, si aprobó, y cada criterio con su barra de logro y su retroalimentación. Sus botones son la base de B19: "Volver a intentarlo" recarga la escena desde la fase inicial y "Finalizar juego" vuelve al login.
+
+Para probar las rúbricas sin jugar, usa **Tools ▸ Datos ▸ Probar rúbricas**: imprime en la consola un intento aprobado y uno reprobado por caso.
+
 ## 7. Herramientas de Editor (menú Tools)
 
 | Menú | Archivo | Para qué |
@@ -195,6 +215,7 @@ Los CSV son para Excel en español: separador `;`, coma decimal y UTF-8 con BOM.
 | Tools ▸ Limpieza Proyecto ▸ … | `Editor/Limpieza/ProjectCleanupTool.cs` | Analiza dependencias, re-vincula duplicados y mueve huérfanos a `_Archivo_Obsoleto` (con opción de revertir) |
 | Tools ▸ Lab Psicología ▸ … | `Editor/Limpieza/LabPsicologiaUnifier.cs` | Unifica las versiones duplicadas de LabPsicologia |
 | Tools ▸ Datos ▸ Abrir carpeta de intentos / Regenerar CSV | `Editor/Datos/IntentosMenu.cs` | Abre la carpeta con `intentos.csv` y `respuestas.csv` (B10) |
+| Tools ▸ Datos ▸ Probar rúbricas | `Editor/Datos/RubricasMenu.cs` | Calcula un intento aprobado y uno reprobado por caso (B11) |
 | **(PR #21)** Tools ▸ UI ▸ Aplicar estilos a escenas del Build | `Editor/UI/UIStyleBaker.cs` | Aplica una vez los colores de los paneles, la ubicación de los botones y la sensibilidad del scroll. Reemplaza a `UIPanelStyler` y `ScrollSensitivityAdjuster` |
 
 ## 8. Cómo hacer cambios frecuentes

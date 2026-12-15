@@ -75,11 +75,28 @@ public class FinalizarCaso : MonoBehaviour
         lblTitulo.text = "Felicidades, has terminado este caso clinico";
         btnContinuar.onClick.RemoveAllListeners();
         btnContinuar.onClick.AddListener(() => {
-            saveData.GuardarIntento(IntentoRegistro.COMPLETADO, "Final");
+            var intento = saveData.GuardarIntento(IntentoRegistro.COMPLETADO, "Final");
 
             panelRetroalimentacionFase.SetActive(false);
-            sceneChange.changeScena("Iniciar Sesion");
+            // B11: nota final con la rúbrica y desglose por criterio. Los botones quedan listos para B19.
+            PantallaResultado.Mostrar(intento, VolverAIntentar, () => sceneChange.changeScena("Iniciar Sesion"));
         });
+    }
+
+    /// <summary>
+    /// Reinicia la simulación desde la fase inicial (base para B19). Se limpia el historial
+    /// cargado en el login para que ManagerData no salte a la fase siguiente.
+    /// </summary>
+    private void VolverAIntentar()
+    {
+        var login = GameObject.Find("LoginController");
+        var loadData = login != null ? login.GetComponent<LoadData>() : null;
+        if (loadData != null)
+        {
+            loadData.tieneHistorial = false;
+            loadData.fase = "";
+        }
+        UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
     }
 
     public void activarPreguntaBeck()
@@ -141,8 +158,8 @@ public class FinalizarCaso : MonoBehaviour
         txtAlerta.text = "El rango de la puntuación seleccionada es la correcta";
         if (estado == true)
         {
-            calificacion.incrementar(calificacion.valorPregunta);
-            calificacion.incrementarFinal(calificacion.valorPregunta);
+            calificacion.incrementar(calificacion.valorPregunta, RubricaCaso.CATEGORIA_BECK);
+            calificacion.incrementarFinal(calificacion.valorPregunta, RubricaCaso.CATEGORIA_BECK);
             calificacion.incrementarContador();
             estado = false;
         }
@@ -164,7 +181,7 @@ public class FinalizarCaso : MonoBehaviour
         txtAlerta.text = "Incorrecto revisa los rangos de la tabla";
         if (estado == true)
         {
-            calificacion.decrementar(calificacion.valorIncorrecto);
+            calificacion.decrementar(calificacion.valorIncorrecto, RubricaCaso.CATEGORIA_BECK);
             estado = true;
         }
         btnAceptar.onClick.RemoveAllListeners();

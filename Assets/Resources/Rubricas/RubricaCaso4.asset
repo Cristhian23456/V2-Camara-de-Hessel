@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fad7867c4134420aa2d106f9c099db20, type: 3}
+  m_Name: RubricaCaso4
+  m_EditorClassIdentifier: 
+  caso: 4
+  notaMaxima: 10
+  notaAprobacion: 7
+  umbralAlto: 0.8
+  umbralBajo: 0.5
+  criterios:
+  - id: preguntas_inicial
+    nombre: "Preguntas de la entrevista (sesión 1)"
+    peso: 0
+    retroAlta: "Manejaste bien el encuadre: ubicación frente a la paciente, confidencialidad y contención emocional."
+    retroMedia: "Acertaste en parte. Repasa el encuadre de la primera entrevista y cómo responder ante el llanto de la paciente."
+    retroBaja: "Revisa el encuadre de la primera entrevista: dónde se sienta la paciente, la confidencialidad y la contención emocional."
+  - id: ficha_dsm
+    nombre: "Ficha de criterios DSM-5-TR"
+    peso: 0
+    retroAlta: "Identificaste correctamente los criterios del episodio depresivo que presenta Paola."
+    retroMedia: "Tuviste errores al marcar o contar los criterios. Contrasta cada síntoma que mencionó la paciente con el DSM-5-TR."
+    retroBaja: "Vuelve a revisar qué síntomas relató la paciente (ánimo, sueño, interés, peso, culpa, ideas de muerte) y compáralos con el DSM-5-TR."
+  - id: inventario_beck
+    nombre: "Calificación del Inventario de Beck"
+    peso: 0
+    retroAlta: "Sumaste correctamente el puntaje del BDI-II."
+    retroMedia: "Revisa la suma de los 21 ítems del BDI-II: cada uno vale de 0 a 3."
+    retroBaja: "La suma del BDI-II no fue correcta. Recuerda que cada uno de los 21 ítems vale de 0 a 3 y se toma la opción marcada."
+  - id: categoria_beck
+    nombre: "Categoría de depresión (Beck)"
+    peso: 0
+    retroAlta: "Ubicaste el puntaje en la categoría correcta."
+    retroMedia: "Revisa los rangos: mínima 0–13, leve 14–19, moderada 20–28, grave 29–63."
+    retroBaja: "Repasa los rangos del BDI-II: mínima 0–13, leve 14–19, moderada 20–28, grave 29–63."
+  - id: preguntas_final
+    nombre: "Diagnóstico presuntivo (sesión 3)"
+    peso: 0
+    retroAlta: "Integraste la ficha DSM y el Inventario de Beck para llegar al diagnóstico presuntivo correcto."
+    retroMedia: "Revisa cómo se combinan los criterios del DSM y el puntaje de Beck para el diagnóstico."
+    retroBaja: "El diagnóstico presuntivo debe apoyarse en los criterios DSM cumplidos y en el puntaje de Beck (32 = grave)."
+  mensajeAprobado: "Aprobaste el caso. Revisa el desglose para ver en qué puedes mejorar."
+  mensajeReprobado: "Aún no alcanzas la nota mínima. Revisa la retroalimentación de cada criterio y vuelve a intentarlo."
