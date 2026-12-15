@@ -44219,26 +44219,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1580096431}
     m_Modifications:
-    - target: {fileID: 3235962355857514457, guid: 2293e30174f475d4f9b2c17022efb018, type: 3}
-      propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3235962355857514457, guid: 2293e30174f475d4f9b2c17022efb018, type: 3}
-      propertyPath: RotationMax
-      value: 80
-      objectReference: {fileID: 0}
-    - target: {fileID: 3235962355857514457, guid: 2293e30174f475d4f9b2c17022efb018, type: 3}
-      propertyPath: RotationMin
-      value: -10
-      objectReference: {fileID: 0}
-    - target: {fileID: 3235962355857514457, guid: 2293e30174f475d4f9b2c17022efb018, type: 3}
-      propertyPath: targetPlayer
-      value: 
-      objectReference: {fileID: 1562808196}
-    - target: {fileID: 3235962355857514457, guid: 2293e30174f475d4f9b2c17022efb018, type: 3}
-      propertyPath: RotationSensitivity
-      value: 0.5
-      objectReference: {fileID: 0}
     - target: {fileID: 3235962355857514460, guid: 2293e30174f475d4f9b2c17022efb018, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.05000019
@@ -44321,19 +44301,19 @@ MonoBehaviour:
   m_GameObject: {fileID: 1540728490}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8c1a5f480e8648f49a94b390bcf52ff4, type: 3}
+  m_Script: {fileID: 11500000, guid: 87af6d0b55404ca1977b34afbdb6c30c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CamaraSinParedes
+  m_EditorClassIdentifier: Assembly-CSharp::CamaraJugador
   pivote: {fileID: 1562808196}
-  radioEsfera: 0.12
-  margen: 0.06
-  distanciaMinima: 0.25
-  velocidadRetorno: 4
-  nearClip: 0.05
+  distancia: 1.8
+  limitesVerticales: {x: -20, y: 60}
+  inclinacionInicial: 15
+  sensibilidadHorizontal: 3
+  sensibilidadVertical: 2
+  invertirVertical: 0
+  radioCamara: 0.12
   distanciaOcultarJugador: 0.45
-  capas:
-    serializedVersion: 2
-    m_Bits: 4294967295
+  ignorarSelectables: []
 --- !u!1 &1543157084
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,50 +1,59 @@
 using System.Collections.Generic;
 using Unity.Cinemachine;
+using Unity.Cinemachine.TargetTracking;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Rendering;
 using UnityEngine.UI;
 
 /// <summary>
 /// Cámara en tercera persona con Cinemachine 3 que orbita con el mouse (#31 · B08).
-/// Va en el objeto "CM CamaraJugador" junto a CinemachineCamera y CinemachineOrbitalFollow.
-/// Se crea con Tools ▸ Cámara ▸ Configurar cámara Cinemachine.
+/// Va en la cámara hija del jugador y arma sola el equipo de Cinemachine al iniciar: no hay que
+/// montar nada en la escena. Todo se ajusta en el Inspector de este componente.
 ///
-/// - Mouse X / Mouse Y mueven la órbita (sensibilidad e inversión configurables).
-/// - La cámara solo manda mientras el jugador está activo: en la entrevista el jugador se
-///   desactiva y las cámaras de la Cámara de Gesell vuelven a funcionar como antes.
-/// - Cursor bloqueado durante el recorrido; libre si hay un panel con botones en pantalla,
-///   si se pulsa Esc o si algún script lo pide con SolicitarCursorLibre().
-/// - Las paredes las resuelve CinemachineDeoccluder.
+/// - Cuando el jugador se desactiva (entrevista, cinemáticas) la cámara se apaga con él y siguen
+///   mandando las cámaras de la Cámara de Gesell.
+/// - Cursor bloqueado durante el recorrido; libre si el movimiento está bloqueado, si hay un panel
+///   con botones en pantalla, con Esc o si un script lo pide con SolicitarCursorLibre().
 /// </summary>
-[RequireComponent(typeof(CinemachineCamera))]
-[RequireComponent(typeof(CinemachineOrbitalFollow))]
+[RequireComponent(typeof(Camera))]
 public class CamaraJugador : MonoBehaviour
 {
-    [Header("Jugador")]
-    [Tooltip("Objeto del jugador (con PlayerController). La cámara solo se usa mientras está activo.")]
-    [SerializeField] private GameObject jugador;
+    [Tooltip("Punto del jugador que la cámara sigue y mira (cabeza/cuello).")]
+    [SerializeField] private Transform pivote;
+
+    [Header("Órbita")]
+    [SerializeField, Range(0.8f, 5f)] private float distancia = 1.8f;
+    [Tooltip("Límites de inclinación en grados (abajo, arriba).")]
+    [SerializeField] private Vector2 limitesVerticales = new Vector2(-20f, 60f);
+    [SerializeField] private float inclinacionInicial = 15f;
 
     [Header("Sensibilidad")]
     [SerializeField, Range(0.1f, 10f)] private float sensibilidadHorizontal = 3f;
     [SerializeField, Range(0.1f, 10f)] private float sensibilidadVertical = 2f;
     [SerializeField] private bool invertirVertical = false;
-    [Tooltip("Límites de inclinación en grados (abajo, arriba).")]
-    [SerializeField] private Vector2 limitesVerticales = new Vector2(-10f, 45f);
+
+    [Header("Paredes")]
+    [SerializeField, Range(0.02f, 0.4f)] private float radioCamara = 0.12f;
+    [Tooltip("Más cerca que esto del jugador se oculta su cuerpo (queda la sombra) para no ver el modelo por dentro.")]
+    [SerializeField, Min(0f)] private float distanciaOcultarJugador = 0.45f;
 
     [Header("Cursor")]
-    [Tooltip("Liberar el cursor si hay botones visibles en un Canvas de pantalla (paneles abiertos).")]
-    [SerializeField] private bool liberarConPanelesAbiertos = true;
-    [Tooltip("Botones de la interfaz que están siempre visibles y no deben liberar el cursor.")]
+    [Tooltip("Botones que están siempre visibles y no deben liberar el cursor.")]
     [SerializeField] private List<Selectable> ignorarSelectables = new List<Selectable>();
 
     public const string PREF_SENSIBILIDAD = "CamaraJugador.Sensibilidad";
+    private const float SALTO_TELETRANSPORTE = 2f;
 
     private static readonly HashSet<object> solicitudesCursor = new HashSet<object>();
 
+    private PlayerController jugador;
     private CinemachineCamera vcam;
     private CinemachineOrbitalFollow orbital;
+    private Renderer[] cuerpo;
+    private Vector3 pivoteAnterior;
+    private bool cuerpoOculto;
     private bool liberadoPorUsuario;
-    private bool estabaActivo;
     private float multiplicador = 1f;
 
     /// <summary>Pide el cursor libre (p. ej. un panel propio). Llamar con false al cerrarlo.</summary>
@@ -55,89 +64,143 @@ public class CamaraJugador : MonoBehaviour
         else solicitudesCursor.Remove(quien);
     }
 
-    /// <summary>Multiplicador de sensibilidad (1 = valor del Inspector). Se guarda en PlayerPrefs.</summary>
+    /// <summary>Multiplicador de sensibilidad (1 = valores del Inspector). Se guarda en PlayerPrefs.</summary>
+    public float Sensibilidad => multiplicador;
+
     public void CambiarSensibilidad(float valor)
     {
         multiplicador = Mathf.Clamp(valor, 0.1f, 5f);
         PlayerPrefs.SetFloat(PREF_SENSIBILIDAD, multiplicador);
     }
 
-    public float Sensibilidad => multiplicador;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void Reiniciar()
+    {
+        solicitudesCursor.Clear();
+    }
 
     private void Awake()
     {
-        vcam = GetComponent<CinemachineCamera>();
-        orbital = GetComponent<CinemachineOrbitalFollow>();
+        jugador = GetComponentInParent<PlayerController>();
+        if (jugador == null || pivote == null)
+        {
+            Debug.LogError("[CamaraJugador] Debe estar en una cámara hija del jugador y tener asignado el 'pivote'.", this);
+            enabled = false;
+            return;
+        }
         multiplicador = PlayerPrefs.GetFloat(PREF_SENSIBILIDAD, 1f);
+        cuerpo = jugador.GetComponentsInChildren<Renderer>(true);
+        CrearCamaraVirtual();
+    }
 
-        InputAxis v = orbital.VerticalAxis;
-        v.Range = limitesVerticales;
-        v.Value = Mathf.Clamp(v.Value, limitesVerticales.x, limitesVerticales.y);
-        orbital.VerticalAxis = v;
+    private void OnEnable()
+    {
+        if (vcam == null) return;
+        vcam.gameObject.SetActive(true);
+        ColocarDetrasDelJugador();
     }
 
     private void OnDisable()
     {
+        if (vcam != null) vcam.gameObject.SetActive(false);
+        MostrarCuerpo(true);
         AplicarCursor(true);
+    }
+
+    private void OnDestroy()
+    {
+        if (vcam != null) Destroy(vcam.gameObject);
+    }
+
+    private void CrearCamaraVirtual()
+    {
+        Camera camara = GetComponent<Camera>();
+        if (GetComponent<CinemachineBrain>() == null) gameObject.AddComponent<CinemachineBrain>();
+
+        // Fuera del jugador: si fuera su hija, el giro del personaje arrastraría la órbita.
+        var go = new GameObject("CM CamaraJugador");
+        vcam = go.AddComponent<CinemachineCamera>();
+        vcam.Follow = pivote;
+        vcam.LookAt = pivote;
+        LensSettings lente = vcam.Lens;
+        lente.FieldOfView = camara.fieldOfView;
+        lente.NearClipPlane = camara.nearClipPlane;
+        lente.FarClipPlane = camara.farClipPlane;
+        vcam.Lens = lente;
+
+        orbital = go.AddComponent<CinemachineOrbitalFollow>();
+        orbital.OrbitStyle = CinemachineOrbitalFollow.OrbitStyles.Sphere;
+        orbital.Radius = distancia;
+        TrackerSettings seguimiento = orbital.TrackerSettings;
+        seguimiento.BindingMode = BindingMode.WorldSpace;
+        seguimiento.PositionDamping = new Vector3(0.1f, 0.2f, 0.1f);
+        orbital.TrackerSettings = seguimiento;
+        orbital.VerticalAxis.Range = limitesVerticales;
+        orbital.VerticalAxis.Value = Mathf.Clamp(inclinacionInicial, limitesVerticales.x, limitesVerticales.y);
+
+        go.AddComponent<CinemachineHardLookAt>();
+
+        // El jugador comparte la capa Default con las paredes: se lo excluye por etiqueta, no por capa.
+        var paredes = go.AddComponent<CinemachineDeoccluder>();
+        paredes.CollideAgainst = Physics.DefaultRaycastLayers;
+        paredes.IgnoreTag = jugador.tag;
+        paredes.MinimumDistanceFromTarget = 0.1f;
+        CinemachineDeoccluder.ObstacleAvoidance evitar = paredes.AvoidObstacles;
+        evitar.Enabled = true;
+        evitar.Strategy = CinemachineDeoccluder.ObstacleAvoidance.ResolutionStrategy.PullCameraForward;
+        evitar.CameraRadius = radioCamara;
+        evitar.DampingWhenOccluded = 0f; // se acerca al instante: nunca se ve a través de la pared
+        evitar.Damping = 0.4f;           // y se aleja con suavidad
+        paredes.AvoidObstacles = evitar;
     }
 
     private void Update()
     {
-        bool jugadorActivo = jugador != null && jugador.activeInHierarchy;
+        // Teletransporte (pilar del tutorial): la cámara salta con el jugador en vez de cruzar el edificio.
+        if ((pivote.position - pivoteAnterior).sqrMagnitude > SALTO_TELETRANSPORTE * SALTO_TELETRANSPORTE)
+            ColocarDetrasDelJugador();
+        pivoteAnterior = pivote.position;
 
-        // La cámara solo manda durante el recorrido
-        if (vcam.enabled != jugadorActivo) vcam.enabled = jugadorActivo;
-        if (jugadorActivo && !estabaActivo) ColocarDetrasDelJugador();
-        estabaActivo = jugadorActivo;
+        MostrarCuerpo((transform.position - pivote.position).sqrMagnitude > distanciaOcultarJugador * distanciaOcultarJugador);
 
-        if (!jugadorActivo)
-        {
-            AplicarCursor(true);
-            return;
-        }
-
-        // Esc libera el cursor; un clic en el juego (no sobre la interfaz) lo vuelve a bloquear
+        // Esc libera el cursor; un clic en el juego (no sobre la interfaz) lo vuelve a bloquear.
         if (Input.GetKeyDown(KeyCode.Escape)) liberadoPorUsuario = true;
         else if (liberadoPorUsuario && Input.GetMouseButtonDown(0) && !PunteroSobreUI()) liberadoPorUsuario = false;
 
-        bool libre = liberadoPorUsuario || solicitudesCursor.Count > 0 || (liberarConPanelesAbiertos && HayPanelAbierto());
+        bool libre = liberadoPorUsuario || solicitudesCursor.Count > 0
+                     || !jugador.enabled || Time.timeScale <= 0f || HayPanelAbierto();
         AplicarCursor(libre);
         if (libre) return;
 
-        // Órbita con el mouse
         float dx = Input.GetAxis("Mouse X") * sensibilidadHorizontal * multiplicador;
         float dy = Input.GetAxis("Mouse Y") * sensibilidadVertical * multiplicador * (invertirVertical ? 1f : -1f);
-
-        InputAxis h = orbital.HorizontalAxis;
-        h.Value = Mathf.Repeat(h.Value + dx + 180f, 360f) - 180f;
-        orbital.HorizontalAxis = h;
-
-        InputAxis v = orbital.VerticalAxis;
-        v.Value = Mathf.Clamp(v.Value + dy, limitesVerticales.x, limitesVerticales.y);
-        orbital.VerticalAxis = v;
+        orbital.HorizontalAxis.Value = Mathf.DeltaAngle(0f, orbital.HorizontalAxis.Value + dx);
+        orbital.VerticalAxis.Value = Mathf.Clamp(orbital.VerticalAxis.Value + dy, limitesVerticales.x, limitesVerticales.y);
     }
 
-    /// <summary>Al volver al recorrido, la cámara empieza detrás del jugador.</summary>
     private void ColocarDetrasDelJugador()
     {
-        if (jugador == null) return;
-        InputAxis h = orbital.HorizontalAxis;
-        h.Value = Mathf.Repeat(jugador.transform.eulerAngles.y + 180f, 360f) - 180f;
-        orbital.HorizontalAxis = h;
+        orbital.HorizontalAxis.Value = Mathf.DeltaAngle(0f, jugador.transform.eulerAngles.y);
         vcam.PreviousStateIsValid = false;
+        pivoteAnterior = pivote.position;
+    }
+
+    private void MostrarCuerpo(bool visible)
+    {
+        if (cuerpo == null || cuerpoOculto == !visible) return;
+        cuerpoOculto = !visible;
+        foreach (Renderer r in cuerpo)
+            if (r != null) r.shadowCastingMode = visible ? ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly;
     }
 
     private bool HayPanelAbierto()
     {
-        Selectable[] activos = Selectable.allSelectablesArray;
-        for (int i = 0; i < activos.Length; i++)
+        foreach (Selectable s in Selectable.allSelectablesArray)
         {
-            Selectable s = activos[i];
             if (s == null || !s.IsInteractable() || ignorarSelectables.Contains(s)) continue;
-            Canvas padre = s.GetComponentInParent<Canvas>();
-            Canvas canvas = padre != null ? padre.rootCanvas : null;
+            Canvas canvas = s.GetComponentInParent<Canvas>();
             if (canvas == null || !canvas.isActiveAndEnabled) continue;
-            if (canvas.renderMode == RenderMode.WorldSpace) continue; // letreros en el mundo no cuentan
+            if (canvas.rootCanvas.renderMode == RenderMode.WorldSpace) continue; // los letreros del edificio no cuentan
             return true;
         }
         return false;
