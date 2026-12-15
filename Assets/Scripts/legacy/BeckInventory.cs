@@ -263,11 +263,7 @@ public class BeckInventory : MonoBehaviour
         btnContinuar.onClick.RemoveAllListeners();
         btnContinuar.onClick.AddListener(() =>
         {
-            if (saveData.modo != "Evaluacion")
-            {
-                saveData.updateUserIntentEntry(System.DateTime.Now.ToString("HH:mm:ss; dd MMMM yyyy"), calificacion.ValorPorcentaje + "%", calificacion.puntuacionActual);
-
-            }
+            saveData.GuardarIntento(IntentoRegistro.EN_CURSO, "Desarrollo");
             panelRetroalimentacionFase.SetActive(false);
             panelIndicacionTiempo.SetActive(true);
             StopAllCoroutines();

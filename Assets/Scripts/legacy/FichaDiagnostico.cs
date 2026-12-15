@@ -235,10 +235,7 @@ public class FichaDiagnostico : MonoBehaviour
         btnContinuar.onClick.AddListener(() =>
         {
             panelRetroalimentacionFase.SetActive(false);
-            if (saveData.modo != "Evaluacion")
-            {
-                saveData.updateUserIntentEntry(System.DateTime.Now.ToString("HH:mm:ss; dd MMMM yyyy"), calificacion.ValorPorcentaje + "%", calificacion.puntuacionActual);
-            }
+            saveData.GuardarIntento(IntentoRegistro.EN_CURSO, "Inicial");
             panelIndicacionTiempo.SetActive(true);
             StopAllCoroutines();
             StartCoroutine(escribirTexto(indicacionesSesion[0], txtIndicaciones, btnContinuarFase.gameObject));

@@ -75,11 +75,8 @@ public class FinalizarCaso : MonoBehaviour
         lblTitulo.text = "Felicidades, has terminado este caso clinico";
         btnContinuar.onClick.RemoveAllListeners();
         btnContinuar.onClick.AddListener(() => {
-            if (saveData.modo != "Evaluacion")
-            {
-                saveData.updateUserIntentEntry(System.DateTime.Now.ToString("HH:mm:ss; dd MMMM yyyy"), calificacion.ValorPorcentaje + "%", calificacion.puntuacionActual);
-            }
-            
+            saveData.GuardarIntento(IntentoRegistro.COMPLETADO, "Final");
+
             panelRetroalimentacionFase.SetActive(false);
             sceneChange.changeScena("Iniciar Sesion");
         });
@@ -211,10 +208,9 @@ public class FinalizarCaso : MonoBehaviour
 
     public void FuncionEnviarSalir()
     {
-        if (saveData.modo != "Evaluacion")
-        {
-            saveData.updateUserIntentEntry(System.DateTime.Now.ToString("HH:mm:ss; dd MMMM yyyy"), calificacion.ValorPorcentaje + "%", calificacion.puntuacionActual);
-        }
+        // "Enviar y salir" a mitad del caso: el intento se cierra como parcial.
+        var dialogos = FindAnyObjectByType<DialogosManager>();
+        saveData.GuardarIntento(IntentoRegistro.PARCIAL, dialogos != null ? dialogos.fase : null);
 
         
         sceneChange.changeScena("Iniciar Sesion");

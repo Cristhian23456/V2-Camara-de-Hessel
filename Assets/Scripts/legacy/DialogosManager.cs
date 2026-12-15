@@ -937,6 +937,9 @@ public class DialogosManager : MonoBehaviour
 
     public void darFuncionBtn(string preguntaText, string retroalimentacion, bool esCorrecta, string respuesta, Respuestas respuestasobj, int valor, string id)
     {
+        // B10: cada respuesta queda en el intento (los puntos son los mismos que suma o resta Calificacion).
+        RegistroIntentos.RegistrarRespuesta(fase, id, preguntaText, respuesta, esCorrecta, esCorrecta ? valor : -caliPorIncorrecto);
+
         uiPreguntas.SetActive(false);
         ui_retroalimentacion.SetActive(false);
         if (saveData.modo != "Evaluacion")
@@ -997,6 +1000,9 @@ public class DialogosManager : MonoBehaviour
 
     public void darFuncionBtnAceptar()
     {
+        // B10: abre el intento del estudiante (o sigue con el que está en curso).
+        RegistroIntentos.Asegurar(apiManager != null ? apiManager.getNroCaso() : saveData.caso, saveData.modo, fase);
+
         if (saveData.modo != "Evaluacion")
         {
             saveData.updatePartidaUser(fase, System.DateTime.Now.ToString("HH:mm:ss; dd MMMM yyyy"), "Caso " + apiManager.getNroCaso());
