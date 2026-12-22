@@ -866,6 +866,18 @@ public class DialogosManager : MonoBehaviour
         }
     }
 
+    [Header("Audios de los casos (#70)")]
+    [Tooltip("Assets/Audio/CatalogoAudios.asset: enlaza cada srcAudio de los casos con su clip.")]
+    [SerializeField] private CatalogoAudios catalogoAudios;
+
+    private AudioClip ObtenerAudio(string srcAudio)
+    {
+        if (catalogoAudios != null) return catalogoAudios.Obtener(srcAudio);
+        // Respaldo: audios que sigan dentro de una carpeta Resources
+        Debug.LogWarning("[DialogosManager] Falta asignar 'catalogoAudios' en el Inspector.");
+        return Resources.Load<AudioClip>(CatalogoAudios.Clave(srcAudio));
+    }
+
     public void cargarPreguntas(Preguntas pregunta)
     {
         txtNombrePsicologo.gameObject.SetActive(false);
@@ -876,8 +888,7 @@ public class DialogosManager : MonoBehaviour
         ui_retroalimentacion.SetActive(true);
         if (pregunta.audio == null && !string.IsNullOrEmpty(pregunta.srcAudio))
         {
-            string audioResourcePath = pregunta.srcAudio.Replace(".wav", "").Replace(".mp3", "");
-            pregunta.audio = Resources.Load<AudioClip>(audioResourcePath);
+            pregunta.audio = ObtenerAudio(pregunta.srcAudio);
         }
         SetHablante(null);
         audioSource.clip = pregunta.audio;
@@ -947,8 +958,7 @@ public class DialogosManager : MonoBehaviour
             ui_retroalimentacion.SetActive(true);
             if (respuestasobj.audio == null && !string.IsNullOrEmpty(respuestasobj.srcAudio))
             {
-                string respuestasAudioPath = respuestasobj.srcAudio.Replace(".wav", "").Replace(".mp3", "");
-                respuestasobj.audio = Resources.Load<AudioClip>(respuestasAudioPath);
+                respuestasobj.audio = ObtenerAudio(respuestasobj.srcAudio);
             }
             SetHablante(null);
             audioSource.clip = respuestasobj.audio;

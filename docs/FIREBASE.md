@@ -46,7 +46,7 @@ Se puede ejecutar las veces que haga falta: reemplaza lo que cambió, borra lo q
 
 Los JSON actuales son **datos de prueba** y el importador los rechaza. Para probar la conexión antes de tener el guion real (B22), agrega `--permitir-prueba`. Al reemplazarlos por los reales hay que quitar el campo `_nota`.
 
-El importador revisa, entre otras cosas, que no haya preguntas en las posiciones donde el juego lanza un evento (firma, punto de atención, sentarse, test), que cada pregunta tenga una respuesta correcta y que los audios existan en `Assets/Resources`.
+El importador revisa, entre otras cosas, que no haya preguntas en las posiciones donde el juego lanza un evento (firma, punto de atención, sentarse, test), que cada pregunta tenga una respuesta correcta y que los audios existan en `Assets/Audio`.
 
 ## Colecciones
 

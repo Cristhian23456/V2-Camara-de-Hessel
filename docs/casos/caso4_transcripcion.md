@@ -209,4 +209,4 @@ Estos textos no van en `Inicial/Desarrollo/Final`, porque el juego los muestra e
 - El valor real de `calificacion` de cada pregunta.
 - El texto completo de los 9 criterios del DSM.
 - Los diálogos del caso de Juan (caso 1), del que no hay video.
-- Confirmar las retroalimentaciones PENDIENTE escuchando `Assets/Resources/AudioRetroalimentacion/Pregunta{1,2,3,4,7}R*.mp3` (el caso 4 usa los audios 1, 2, 3, 4 y 7).
+- Confirmar las retroalimentaciones PENDIENTE escuchando `Assets/Audio/AudioRetroalimentacion/Pregunta{1,2,3,4,7}R*.mp3` (el caso 4 usa los audios 1, 2, 3, 4 y 7).

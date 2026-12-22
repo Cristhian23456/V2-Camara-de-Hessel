@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ef8663fdc18404d9b59c92e65af697a, type: 3}
+  m_Name: CatalogoAudios
+  m_EditorClassIdentifier: Assembly-CSharp::CatalogoAudios
+  audios:
+  - clave: AudiosPreguntas/Pregunta1
+    clip: {fileID: 8300000, guid: 84adfad7effaa044b8beeaf02a217dff, type: 3}
+  - clave: AudiosPreguntas/Pregunta2
+    clip: {fileID: 8300000, guid: f6f5592609decd94c8fdddd3423fb500, type: 3}
+  - clave: AudiosPreguntas/Pregunta3
+    clip: {fileID: 8300000, guid: 74bf1cf14d2df364fb6f24041bf6e021, type: 3}
+  - clave: AudiosPreguntas/Pregunta4
+    clip: {fileID: 8300000, guid: ee96d1a1a1266be47939e3a0f12e253c, type: 3}
+  - clave: AudiosPreguntas/Pregunta5
+    clip: {fileID: 8300000, guid: 65807b487f21a88448e6901511bd8390, type: 3}
+  - clave: AudiosPreguntas/Pregunta6
+    clip: {fileID: 8300000, guid: ff1adc34b581d834f8f0a1ed1bbb2082, type: 3}
+  - clave: AudiosPreguntas/Pregunta7
+    clip: {fileID: 8300000, guid: 84bcb0feda45b464f87da5148b6fd6f7, type: 3}
+  - clave: AudioRetroalimentacion/Pregunta1R1
+    clip: {fileID: 8300000, guid: 0f6d7fde185e7f9408d1953ebee19235, type: 3}
+  - clave: AudioRetroalimentacion/Pregunta1R2
+    clip: {fileID: 8300000, guid: 811a30fb2aef10c4fbb28b2b7f380ea7, type: 3}
+  - clave: AudioRetroalimentacion/Pregunta1R3
+    clip: {fileID: 8300000, guid: 3dbc76219d4d511469238ccd68161a8f, type: 3}
+  - clave: AudioRetroalimentacion/Pregunta1R4
+    clip: {fileID: 8300000, guid: 71ede84c5c6ffe944bf2feb4a8311693, type: 3}
+  - clave: AudioRetroalimentacion/Pregunta2R1
+    clip: {fileID: 8300000, guid: 3af500a3ae4fd1948a288687383176d9, type: 3}
+  - clave: AudioRetroalimentacion/Pregunta2R2
+    clip: {fileID: 8300000, guid: 8c2cb6b3221a2f744b93a159bedb1193, type: 3}
+  - clave: AudioRetroalimentacion/Pregunta2R3
+    clip: {fileID: 8300000, guid: e6d9c2ec12fe804469a5a56e022935ce, type: 3}
+  - clave: AudioRetroalimentacion/Pregunta2R4
+    clip: {fileID: 8300000, guid: 883f52f879e3b8b45bf25ad298e16fc5, type: 3}
+  - clave: AudioRetroalimentacion/Pregunta3R1
+    clip: {fileID: 8300000, guid: 8289405c3ba7e79419c0777335859bdd, type: 3}
+  - clave: AudioRetroalimentacion/Pregunta3R2
+    clip: {fileID: 8300000, guid: 700c52666b369f3478be107471805a27, type: 3}
+  - clave: AudioRetroalimentacion/Pregunta3R3
+    clip: {fileID: 8300000, guid: b950e213a1677134f982915f4e6ae1b0, type: 3}
+  - clave: AudioRetroalimentacion/Pregunta3R4
+    clip: {fileID: 8300000, guid: d24a99da5ed31e047a356ba38fdd0914, type: 3}
+  - clave: AudioRetroalimentacion/Pregunta4R1
+    clip: {fileID: 8300000, guid: a0da3a87ad5d1bf4da9f1941e0d0e677, type: 3}
+  - clave: AudioRetroalimentacion/Pregunta4R2
+    clip: {fileID: 8300000, guid: ef61428ccdb9d4749bff793d13b043f7, type: 3}
+  - clave: AudioRetroalimentacion/Pregunta4R3
+    clip: {fileID: 8300000, guid: 4f9e07e1c3ca1294aac20181e2e2ac77, type: 3}
+  - clave: AudioRetroalimentacion/Pregunta5R1
+    clip: {fileID: 8300000, guid: 43fe20881b9b1de41b2551e3573355a5, type: 3}
+  - clave: AudioRetroalimentacion/Pregunta5R2
+    clip: {fileID: 8300000, guid: 901dd8fe960d975439428bcc92410adc, type: 3}
+  - clave: AudioRetroalimentacion/Pregunta5R3
+    clip: {fileID: 8300000, guid: 5b7d423e58e8ebd47b8ffdc3ee8c7419, type: 3}
+  - clave: AudioRetroalimentacion/Pregunta5R4
+    clip: {fileID: 8300000, guid: 2301149c4b7093745b6f0df1403e7bb0, type: 3}
+  - clave: AudioRetroalimentacion/Pregunta6R1
+    clip: {fileID: 8300000, guid: 8b91b635375e1e44d818a57ce57d04b8, type: 3}
+  - clave: AudioRetroalimentacion/Pregunta6R2
+    clip: {fileID: 8300000, guid: c5200f0015e638a44af3dc3342498f52, type: 3}
+  - clave: AudioRetroalimentacion/Pregunta6R3
+    clip: {fileID: 8300000, guid: a97f7633bd0ce6848b8aa06f59a599e3, type: 3}
+  - clave: AudioRetroalimentacion/Pregunta7R1
+    clip: {fileID: 8300000, guid: 5d918101f5e69ac4da2e8a8befa8faae, type: 3}
+  - clave: AudioRetroalimentacion/Pregunta7R2
+    clip: {fileID: 8300000, guid: 5bfa1aab7e16bf049a370ef0dc4ed220, type: 3}
+  - clave: AudioRetroalimentacion/Pregunta7R3
+    clip: {fileID: 8300000, guid: 9feb985411e6d634d8a05b927c8e5843, type: 3}
