@@ -1,3 +1,6 @@
 {
-  "fuente": "firebase"
+  "fuente": "firebase",
+  "apiComoRespaldo": true,
+  "respaldoLocal": true,
+  "urlApi": "https://api-labpsicologia.onrender.com/api"
 }
