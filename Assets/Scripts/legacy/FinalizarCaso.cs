@@ -78,25 +78,16 @@ public class FinalizarCaso : MonoBehaviour
             var intento = saveData.GuardarIntento(IntentoRegistro.COMPLETADO, "Final");
 
             panelRetroalimentacionFase.SetActive(false);
-            // B11: nota final con la rúbrica y desglose por criterio. Los botones quedan listos para B19.
-            PantallaResultado.Mostrar(intento, VolverAIntentar, () => sceneChange.changeScena("Iniciar Sesion"));
+            // B11 + B19: nota final con la rúbrica; "Volver a intentarlo" repite el mismo caso.
+            int caso = intento != null ? intento.caso : CasoActual();
+            PantallaResultado.Mostrar(intento, () => SesionSimulacion.VolverAIntentar(caso), SesionSimulacion.Finalizar);
         });
     }
 
-    /// <summary>
-    /// Reinicia la simulación desde la fase inicial (base para B19). Se limpia el historial
-    /// cargado en el login para que ManagerData no salte a la fase siguiente.
-    /// </summary>
-    private void VolverAIntentar()
+    private int CasoActual()
     {
-        var login = GameObject.Find("LoginController");
-        var loadData = login != null ? login.GetComponent<LoadData>() : null;
-        if (loadData != null)
-        {
-            loadData.tieneHistorial = false;
-            loadData.fase = "";
-        }
-        UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+        var api = FindAnyObjectByType<ApiManager>();
+        return api != null ? api.getNroCaso() : saveData.caso;
     }
 
     public void activarPreguntaBeck()
@@ -229,7 +220,7 @@ public class FinalizarCaso : MonoBehaviour
         var dialogos = FindAnyObjectByType<DialogosManager>();
         saveData.GuardarIntento(IntentoRegistro.PARCIAL, dialogos != null ? dialogos.fase : null);
 
-        
-        sceneChange.changeScena("Iniciar Sesion");
+        // B19: salida ordenada (sin historial colgado, tiempo y cursor normales).
+        SesionSimulacion.Finalizar();
     }
 }
