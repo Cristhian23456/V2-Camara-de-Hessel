@@ -1,4 +1,119 @@
 {
+  "_nota": "DATOS DE PRUEBA para el modo desarrollador (#26). No es el guion clínico real: reemplazar con el contenido de Firestore cuando la API vuelva a responder. | Paquete de caso (E1 · #63): el bloque 'caso' reúne todo lo que el juego hoy tiene escrito por caso en el código y en la escena. Esquema en docs/casos/PAQUETE_CASO.md; validar con herramientas/casos/validar_paquetes.py.",
+  "caso": {
+    "version": 1,
+    "id": 1,
+    "estadoGuion": "prueba",
+    "titulo": "Caso 1: Juan",
+    "paciente": {
+      "nombre": "Juan",
+      "edad": 30,
+      "genero": "masculino",
+      "estadoCivil": "casado",
+      "ocupacion": "Asistente financiero en una entidad bancaria",
+      "motivoConsulta": "Gran presión laboral que ha tenido un impacto negativo en su vida."
+    },
+    "terapeuta": {
+      "nombreEnIntro": "David"
+    },
+    "escena": {
+      "terapeuta": "TerapeutaC1",
+      "paciente": "PacienteC1",
+      "personajesCasos": [
+        0,
+        1
+      ]
+    },
+    "textos": {
+      "introCaso": "En este entorno virtual interactivo, tendrás la oportunidad de sumergirte en el rol del psicólogo, tu objetivo principal será interactuar con pacientes virtuales que presentarán una variedad de situaciones y trastornos psicológicos. Deberás analizar sus comportamientos, respuestas y expresiones, con el fin de realizar un diagnóstico preciso.\nA continuación, te presentamos el caso de Juan, un paciente de 30 años, casado y asistente financiero en una entidad bancaria, asiste a consulta debido a que se encuentra experimentando una gran presión laboral la cual ha tenido un impacto negativo en su vida últimamente.",
+      "bienvenida": "<b>Hola bienvenido al Simulador de la cámara de Gesell.</b><br>\nEn este escenario tendrás el rol del psicólogo que su nombre es David para que te enfrentes a situaciones reales de psicología, donde tu misión principal será entender y ayudar a tu paciente.<br>\nA continuación, encontraras el relato de Juan un paciente de 30 años, el cual asiste a consulta porque ha estado sintiendo  mucha presión en el trabajo y eso le ha afectado  últimamente .<br>\n<b>Bienvenido al simulador de la cámara de Gesell.</b>\n\n"
+    },
+    "eventos": {
+      "Inicial": {
+        "consentimiento": 6,
+        "atencion": 16
+      },
+      "Desarrollo": {
+        "pacienteSeSienta": 1,
+        "aplicarTest": 8
+      },
+      "Final": {
+        "pacienteSeSienta": 1
+      },
+      "sentarseTrasPregunta": {
+        "preguntaId": "8YLueiNVSGXZ9LBFzS6r",
+        "respuesta": "Frente al terapeuta"
+      },
+      "llanto": null
+    },
+    "fichaDSM": {
+      "criteriosCorrectos": 3,
+      "respuestas": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false
+      ],
+      "retroalimentacion": [
+        "el paciente durante la entrevista mencionó que se ha sentido desanimado regularmente por no poder manejar todo por su cuenta.",
+        "el paciente mencionó que ha perdido el interés en las actividades que solía realizar.",
+        "el paciente durante la entrevista no mencionó algún síntoma relacionado con la pérdida de peso.",
+        "el paciente durante la entrevista no mencionó algún síntoma relacionado con problemas de sueño.",
+        "el paciente durante la entrevista no mencionó algún síntoma relacionado con problemas psicomotores.",
+        "el paciente manifestó que se ha sentido exhausto y frustrado.",
+        "el paciente durante la entrevista no mencionó algún síntoma relacionado con sentimientos de culpabilidad.",
+        "el paciente durante la entrevista no mencionó algún síntoma relacionado con su concentración.",
+        "el paciente durante la entrevista no mencionó algún síntoma relacionado con intentos suicidas."
+      ]
+    },
+    "beck": {
+      "puntajeCorrecto": 11,
+      "categoriaCorrecta": 0,
+      "cuestionario": "uiCuestionarioBeck[0]"
+    },
+    "rubrica": "Resources/Rubricas/RubricaCaso1.asset",
+    "comun": {
+      "introGeneral": "\"Bienvenidos a la Simulación de Cámara de Gesell, un entorno virtual interactivo diseñado para sumergirte en el fascinante mundo de la observación psicológica.<br>\nTendrás acceso a una variedad de escenarios y situaciones cuidadosamente planificadas, donde podrás observar diversos comportamientos de diferentes personas resolviendo tareas o enfrentando desafíos. Tu objetivo será identificar patrones de comportamiento, detectar posibles dificultades en el desarrollo y registrar tus observaciones para un posterior análisis.<br>\n<b>¡Comencemos esta emocionante aventura hacia el conocimiento!\"</b>",
+      "indicacionesSesion2": [
+        "<b>SESIÓN 2</b> <br>\nDespués de recabar información en la primera sesión, el paciente y el terapeuta se reúnen nuevamente luego de una semana para continuar con la entrevista. En esta fase se realizará la aplicación de reactivos para obtener un diagnóstico más preciso.",
+        "<b>Estimado estudiante</b>:<br>\nLe recordamos que un proceso terapéutico exhaustivo requiere más tiempo y la aplicación de diversos instrumentos psicológicos para obtener un diagnóstico preciso y completo. Esta actividad es una simulación de casos diseñada para reforzar sus habilidades y poner a prueba sus conocimientos en un entorno controlado.\nTenga en cuenta que, aunque esta simulación es una herramienta valiosa para su aprendizaje, no refleja completamente la complejidad de un caso real. Le animamos a abordar este ejercicio con seriedad y a aplicar los conceptos aprendidos en clase."
+      ],
+      "indicacionesSesion3": [
+        "<b>SESIÓN 3</b>:<br>\nDespués de la aplicación de los reactivos en la sesión anterior, el paciente y el terapeuta se reúnen nuevamente luego de una semana para continuar con el proceso de la entrevista. En esta fase se dará a conocer el diagnóstico presuntivo del paciente obtenido de la ficha con los criterios diagnósticos y el Inventario de Beck.",
+        "<b>Estimado estudiante</b>:<br>\nLe recordamos que un proceso terapéutico exhaustivo requiere más tiempo y la aplicación de diversos instrumentos psicológicos para obtener un diagnóstico preciso y completo. Esta actividad es una simulación de casos diseñada para reforzar sus habilidades y poner a prueba sus conocimientos en un entorno controlado.\nTenga en cuenta que, aunque esta simulación es una herramienta valiosa para su aprendizaje, no refleja completamente la complejidad de un caso real. Le animamos a abordar este ejercicio con seriedad y a aplicar los conceptos aprendidos en clase."
+      ],
+      "notaFichaDSM": "Para concluir la primera fase de la entrevista, complete la siguiente ficha utilizando los criterios diagnósticos del DSM-V TR. Indicando la sintomatología que el paciente ha manifestado previamente.",
+      "notaBeck": "Estimado estudiante: <br>Para continuar con el proceso de evaluación, por favor califique el test que el paciente completó en esta segunda sesión. Esto nos permitirá obtener un diagnóstico más preciso. <br>\nRecuerde que la integración de los resultados debe hacerse en combinación con otras fuentes de información las cuales ya se ha obtenido en la fase 1. ",
+      "textoCategoriaBeck": "Para continuar, seleccione la categoría de depresión según la puntuación obtenida. Recuerda que el rango de las puntuaciones va desde 0 a 63 puntos. Cuanto más alta sea la puntuación, mayor será la severidad de los síntomas depresivos. A continuación, se establecen las cuatro categorías presentadas por el test:",
+      "categoriasBeck": [
+        {
+          "categoria": "Mínima",
+          "desde": 0,
+          "hasta": 13
+        },
+        {
+          "categoria": "Leve",
+          "desde": 14,
+          "hasta": 19
+        },
+        {
+          "categoria": "Moderada",
+          "desde": 20,
+          "hasta": 28
+        },
+        {
+          "categoria": "Grave",
+          "desde": 29,
+          "hasta": 63
+        }
+      ]
+    }
+  },
   "Inicial": [
     {
       "orden": 1,
@@ -448,6 +563,5 @@
       "esImportante": false,
       "caso": 1
     }
-  ],
-  "_nota": "DATOS DE PRUEBA para el modo desarrollador (#26). No es el guion clínico real: reemplazar con el contenido de Firestore cuando la API vuelva a responder."
+  ]
 }
