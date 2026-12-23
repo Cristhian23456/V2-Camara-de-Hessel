@@ -651,6 +651,7 @@ public class DialogosManager : MonoBehaviour
                     yield return EsperarLectura(texto);
                     if (ui_retroalimentacion != null) ui_retroalimentacion.SetActive(false);
                     if (btn != null) btn.SetActive(false);
+                    SentarSiQuedoPendiente();
                     contador++;
                     if (contador < dialogosList.Count)
                     {
@@ -660,14 +661,7 @@ public class DialogosManager : MonoBehaviour
                     }
                     else
                     {
-                        ResolveMissingReferences();
-                        if (panelIndiAniamciones != null) panelIndiAniamciones.SetActive(true);
-                        if (txtAnimaciones != null) txtAnimaciones.text = "(Paciente se despide del terapeuta y sale de la sala)" +
-                        "\n(El terapeuta empieza a llenar el documento con los criterios diagnósticos descritos)";
-                        StopAllCoroutines();
-                        if (animPaciente != null) animPaciente.SetBool("despedirse", true);
-
-                        StartCoroutine(esperarAnimacion(panelIndiAniamciones, true, "Inicial", listUbicacionesCamera[2]));
+                        FinalizarSesionInicial();
                     }
                 }
                 else
@@ -846,7 +840,13 @@ public class DialogosManager : MonoBehaviour
         dialagoPsicologo.SetActive(false);
         dialagoPaciente.SetActive(false);
 
-        if (fase == "Desarrollo")
+        if (fase == "Inicial")
+        {
+            // Antes no había este caso: si la sesión 1 terminaba en un diálogo sin pregunta
+            // (caso 1), el juego se quedaba quieto después del aviso de atención.
+            FinalizarSesionInicial();
+        }
+        else if (fase == "Desarrollo")
         {
             inventarioBeck.notaInventarioBecker();
             txtNombrePaciente.gameObject.SetActive(false);
@@ -864,6 +864,52 @@ public class DialogosManager : MonoBehaviour
                 StartCoroutine(esperarAnimacion(panelIndiAniamciones, true, "Final", null));
             }
         }
+    }
+
+    /// <summary>
+    /// Cierre de la sesión 1: el paciente se despide y se abre la ficha de criterios DSM.
+    /// Se llega aquí tanto si el último diálogo tiene pregunta (caso 4) como si no (caso 1).
+    /// </summary>
+    private void FinalizarSesionInicial()
+    {
+        ResolveMissingReferences();
+        SentarSiQuedoPendiente();
+        if (panelIndiAniamciones != null) panelIndiAniamciones.SetActive(true);
+        if (txtAnimaciones != null) txtAnimaciones.text = "(Paciente se despide del terapeuta y sale de la sala)" +
+            "\n(El terapeuta empieza a llenar el documento con los criterios diagnósticos descritos)";
+        StopAllCoroutines();
+        if (animPaciente != null) animPaciente.SetBool("despedirse", true);
+
+        StartCoroutine(esperarAnimacion(panelIndiAniamciones, true, "Inicial", listUbicacionesCamera[2]));
+    }
+
+    // ---------------------------------------------------------------------
+    // Pregunta "¿En qué lugar debería sentarse el paciente?" (los dos casos)
+    // Con la respuesta correcta se sientan enseguida. Con una incorrecta se
+    // muestra la retroalimentación y luego se sientan igual, frente al terapeuta,
+    // para que la entrevista siga con los personajes sentados.
+    // ---------------------------------------------------------------------
+    public const string ID_PREGUNTA_SENTARSE = "8YLueiNVSGXZ9LBFzS6r";
+    private bool sentarsePendiente;
+
+    private static bool EsPreguntaSentarse(string id, string textoPregunta)
+    {
+        return id == ID_PREGUNTA_SENTARSE ||
+               (!string.IsNullOrEmpty(textoPregunta) && textoPregunta.ToLowerInvariant().Contains("sentarse el paciente"));
+    }
+
+    private void SentarPersonajes()
+    {
+        sentarsePendiente = false;
+        if (animDoctor != null) animDoctor.SetBool("sentarse", true);
+        if (animPaciente != null) animPaciente.SetBool("sentarse", true);
+        parado = false;
+        if (manejadorCamara != null) manejadorCamara.cambiarPosiciones(parado);
+    }
+
+    private void SentarSiQuedoPendiente()
+    {
+        if (sentarsePendiente) SentarPersonajes();
     }
 
     [Header("Audios de los casos (#70)")]
@@ -970,13 +1016,10 @@ public class DialogosManager : MonoBehaviour
         else
         {
             funcionAceptarEvaluacion();
-            if (id == "8YLueiNVSGXZ9LBFzS6r")
+            if (EsPreguntaSentarse(id, preguntaText))
             {
-                if (animDoctor != null) animDoctor.SetBool("sentarse", true);
-                if (animPaciente != null) animPaciente.SetBool("sentarse", true);
+                SentarPersonajes();
                 if (animDoctor != null) animDoctor.SetBool("hablar", true);
-                parado = false;
-                manejadorCamara.cambiarPosiciones(parado);
             }
             else if (id == "OWCRdkqf2t37Y4hrXtXl")
             {
@@ -989,12 +1032,10 @@ public class DialogosManager : MonoBehaviour
             }
         }
 
-        if (respuesta == "Frente al terapeuta")
+        if (EsPreguntaSentarse(id, preguntaText) && saveData.modo != "Evaluacion")
         {
-            if (animDoctor != null) animDoctor.SetBool("sentarse", true);
-            if (animPaciente != null) animPaciente.SetBool("sentarse", true);
-            parado = false;
-            manejadorCamara.cambiarPosiciones(parado);
+            if (esCorrecta || respuesta == "Frente al terapeuta") SentarPersonajes();
+            else sentarsePendiente = true;
         }
         else if (respuesta == "Dar contención emocional a la paciente ")
         {
@@ -1052,6 +1093,7 @@ public class DialogosManager : MonoBehaviour
     void funcionAceptarEvaluacion()
     {
         ResolveMissingReferences();
+        SentarSiQuedoPendiente();
         if (ui_retroalimentacion != null) ui_retroalimentacion.SetActive(false);
         contador++;
         if (contador < dialogosList.Count)
