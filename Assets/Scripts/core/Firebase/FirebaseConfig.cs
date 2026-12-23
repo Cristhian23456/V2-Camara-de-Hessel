@@ -13,6 +13,11 @@ public class FirebaseConfig
 {
     public const string RUTA_RESOURCES = "Config/FirebaseConfig";
 
+    private static bool avisoFaltaMostrado;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ReiniciarAviso() => avisoFaltaMostrado = false;
+
     public string projectId;
     public string apiKey;
 
@@ -22,8 +27,16 @@ public class FirebaseConfig
         TextAsset archivo = Resources.Load<TextAsset>(RUTA_RESOURCES);
         if (archivo == null)
         {
-            Debug.LogError("[Firebase] Falta Assets/Resources/" + RUTA_RESOURCES + ".json. Copia " +
-                           "Assets/Scripts/core/Firebase/FirebaseConfig.example.json a esa ruta y complétalo (ver docs/FIREBASE.md).");
+            // Lo piden la carga de casos y el envío de intentos: se avisa una sola vez por sesión.
+            // Sin el archivo el juego sigue con la API o con los datos locales, y los intentos
+            // quedan en disco (intentos.csv) para enviarlos cuando haya configuración.
+            if (!avisoFaltaMostrado)
+            {
+                avisoFaltaMostrado = true;
+                Debug.LogError("[Firebase] Falta Assets/Resources/" + RUTA_RESOURCES + ".json (Git no lo sube porque lleva " +
+                               "la clave del proyecto). Pídelo al equipo o copia Assets/Scripts/core/Firebase/FirebaseConfig.example.json " +
+                               "a esa ruta y complétalo (ver docs/FIREBASE.md). Mientras tanto el juego usa los respaldos y guarda los intentos en disco.");
+            }
             return null;
         }
 
