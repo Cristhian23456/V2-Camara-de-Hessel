@@ -178,7 +178,7 @@
     },
     {
       "orden": 4,
-      "contenido": "",
+      "contenido": "Antes de seguir, hay algo importante que debo comentarle.",
       "tienePregunta": true,
       "preguntaId": "c1-p2",
       "personaje": "Terapeuta",
@@ -275,16 +275,16 @@
     },
     {
       "orden": 11,
-      "contenido": "Cuénteme un poco más sobre cómo empezó todo.",
+      "contenido": "Desde hace unos tres meses, más o menos.",
       "tienePregunta": false,
       "preguntaId": "",
-      "personaje": "Terapeuta",
+      "personaje": "Paciente",
       "esImportante": false,
       "caso": 1
     },
     {
       "orden": 12,
-      "contenido": "Desde hace unos tres meses, más o menos.",
+      "contenido": "Empezó cuando me subieron las metas en el banco y no he podido manejar toda la presión.",
       "tienePregunta": false,
       "preguntaId": "",
       "personaje": "Paciente",
@@ -306,7 +306,7 @@
       "tienePregunta": false,
       "preguntaId": "",
       "personaje": "Paciente",
-      "esImportante": false,
+      "esImportante": true,
       "caso": 1
     },
     {
@@ -324,7 +324,7 @@
       "tienePregunta": false,
       "preguntaId": "",
       "personaje": "Paciente",
-      "esImportante": false,
+      "esImportante": true,
       "caso": 1
     },
     {
@@ -347,7 +347,7 @@
     },
     {
       "orden": 19,
-      "contenido": "Entiendo. ¿Puede contarme un poco más?",
+      "contenido": "¿Cómo está afectando esto a su vida en casa y en el trabajo?",
       "tienePregunta": false,
       "preguntaId": "",
       "personaje": "Terapeuta",
@@ -356,7 +356,7 @@
     },
     {
       "orden": 20,
-      "contenido": "Sí... a veces me cuesta explicarlo.",
+      "contenido": "Llego agotado, discuto más con mi esposa y siento que ya no rindo como antes.",
       "tienePregunta": false,
       "preguntaId": "",
       "personaje": "Paciente",
@@ -431,7 +431,7 @@
     },
     {
       "orden": 4,
-      "contenido": "Me cuesta dormir, me despierto varias veces en la noche.",
+      "contenido": "Duermo bien, eso no ha cambiado.",
       "tienePregunta": false,
       "preguntaId": "",
       "personaje": "Paciente",
@@ -458,7 +458,7 @@
     },
     {
       "orden": 7,
-      "contenido": "He comido menos, no tengo hambre.",
+      "contenido": "Normal, como igual que siempre.",
       "tienePregunta": false,
       "preguntaId": "",
       "personaje": "Paciente",
@@ -494,7 +494,7 @@
     },
     {
       "orden": 11,
-      "contenido": "Sí, me distraigo con facilidad.",
+      "contenido": "No mucho, puedo concentrarme en mis tareas. Lo que siento es cansancio y desánimo.",
       "tienePregunta": false,
       "preguntaId": "",
       "personaje": "Paciente",
