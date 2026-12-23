@@ -233,6 +233,12 @@ Al terminar el caso, `FinalizarCaso` guarda el intento (B10), con la nota y el d
 
 Para probar las rúbricas sin jugar, usa **Tools ▸ Datos ▸ Probar rúbricas**: imprime en la consola un intento aprobado y uno reprobado por caso.
 
+### 6.4 Paquete de caso (E1 · #63)
+
+Cada `StreamingAssets/Respaldo/casoN.json` lleva, además de los diálogos, un bloque `caso` con todo lo que hoy está escrito por caso en el código y en la escena: eventos por posición, llanto, ficha DSM, Beck, textos de la introducción y rúbrica. El juego todavía no lo lee; lo conecta E2. El esquema y el inventario de lo que falta mover están en `docs/casos/PAQUETE_CASO.md`.
+
+Para validar los paquetes, sin red: `python herramientas/casos/validar_paquetes.py`.
+
 ## 7. Herramientas de Editor (menú Tools)
 
 | Menú | Archivo | Para qué |
