@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor de casos · Cámara de Gesell</title>
+<style>
+  :root{--azul:#004270;--azul2:#0b5a92;--dorado:#E8C56A;--fondo:#f4f6f9;--borde:#cfd8e3;--texto:#1d2733;--suave:#5b6b7d;--rojo:#b3261e;--verde:#1e7a46;--ambar:#8a5a00}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 system-ui,"Segoe UI",Arial,sans-serif;background:var(--fondo);color:var(--texto)}
+  header{background:var(--azul);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  header h1{font-size:18px;margin:0;font-weight:600}
+  header .sub{opacity:.8;font-size:13px}
+  header .acciones{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  button,.boton{font:inherit;border:1px solid var(--borde);background:#fff;color:var(--texto);padding:6px 12px;border-radius:6px;cursor:pointer}
+  button:hover{border-color:var(--azul2)}
+  button.primario{background:var(--dorado);border-color:var(--dorado);color:#222;font-weight:600}
+  button.peligro{color:var(--rojo)}
+  header button{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+  header button.primario{background:var(--dorado);color:#222}
+  nav{display:flex;gap:4px;padding:0 20px;background:#fff;border-bottom:1px solid var(--borde);flex-wrap:wrap}
+  nav button{border:none;border-bottom:3px solid transparent;border-radius:0;padding:10px 14px;background:none}
+  nav button.activo{border-bottom-color:var(--azul);color:var(--azul);font-weight:600}
+  nav .contador{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--fondo);font-size:12px;margin-left:4px}
+  nav .contador.error{background:#fde7e6;color:var(--rojo)}
+  main{max-width:1100px;margin:0 auto;padding:20px}
+  section{display:none}
+  section.activa{display:block}
+  .tarjeta{background:#fff;border:1px solid var(--borde);border-radius:8px;padding:16px;margin-bottom:14px}
+  .tarjeta h2{font-size:16px;margin:0 0 12px;color:var(--azul)}
+  .tarjeta h3{font-size:14px;margin:14px 0 8px}
+  .rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  label{display:block;font-size:13px;color:var(--suave);margin-bottom:4px}
+  input[type=text],input[type=number],textarea,select{width:100%;font:inherit;padding:6px 8px;border:1px solid var(--borde);border-radius:6px;background:#fff;color:var(--texto)}
+  textarea{min-height:64px;resize:vertical}
+  .fila{display:flex;gap:8px;align-items:center}
+  .ayuda{font-size:13px;color:var(--suave);margin:4px 0 0}
+  .dialogo{border:1px solid var(--borde);border-radius:8px;padding:10px;margin-bottom:10px;background:#fff}
+  .dialogo.terapeuta{border-left:4px solid var(--azul2)}
+  .dialogo.paciente{border-left:4px solid var(--dorado)}
+  .dialogo .cabecera{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+  .num{font-weight:600;color:var(--azul);min-width:34px}
+  .evento{font-size:12px;background:#e8f0f8;color:var(--azul);border-radius:10px;padding:2px 8px}
+  .pregunta{margin-top:10px;border-top:1px dashed var(--borde);padding-top:10px}
+  .respuesta{display:grid;grid-template-columns:auto 1fr 1.4fr auto;gap:8px;align-items:start;margin-bottom:6px}
+  .mini{padding:3px 8px;font-size:13px}
+  .problemas li{margin-bottom:4px}
+  .problemas .error{color:var(--rojo)}
+  .problemas .aviso{color:var(--ambar)}
+  .ok{color:var(--verde);font-weight:600}
+  .criterios{display:grid;grid-template-columns:auto auto 1fr;gap:6px 10px;align-items:center}
+  .vista p{margin:6px 0}
+  .vista .q{background:#f7f9fc;border-left:3px solid var(--dorado);padding:6px 10px;margin:6px 0}
+  .vacio{color:var(--suave);font-style:italic}
+  @media (max-width:700px){.respuesta{grid-template-columns:auto 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Editor de casos clínicos</h1>
+    <div class="sub">Cámara de Gesell · UTPL · prototipo (E3)</div>
+  </div>
+  <div class="acciones">
+    <button id="btnNuevo" title="Empezar un caso desde cero">Nuevo caso</button>
+    <label class="boton" style="margin:0;color:#fff;border-color:rgba(255,255,255,.5);background:transparent">Abrir casoN.json<input id="archivo" type="file" accept=".json,application/json" hidden></label>
+    <button id="btnDescargar" class="primario">Descargar JSON</button>
+  </div>
+</header>
+<nav id="pestanas"></nav>
+<main>
+  <section id="sec-datos"></section>
+  <section id="sec-Inicial"></section>
+  <section id="sec-Desarrollo"></section>
+  <section id="sec-Final"></section>
+  <section id="sec-evaluacion"></section>
+  <section id="sec-revisar"></section>
+</main>
+
+<script>
+"use strict";
+/* =========================================================================
+   Editor de casos (E3 · #67). Trabaja sobre el "paquete de caso" de E1:
+   Assets/StreamingAssets/Respaldo/casoN.json  →  { caso: {...}, Inicial: [...], Desarrollo: [...], Final: [...] }
+   Todo ocurre en el navegador: no se sube nada. Para publicar el caso se descarga el JSON y
+   se usa herramientas/firebase/importar_casos.py (ver docs/MANUAL_TUTOR_DOCENTE.md).
+   ========================================================================= */
+
+const FASES = ["Inicial", "Desarrollo", "Final"];
+const CATEGORIAS_BECK = [
+  {categoria:"Mínima", desde:0, hasta:13}, {categoria:"Leve", desde:14, hasta:19},
+  {categoria:"Moderada", desde:20, hasta:28}, {categoria:"Grave", desde:29, hasta:63}];
+const CRITERIOS_DSM = [
+  "A1. Estado de ánimo deprimido", "A2. Disminución del interés o placer", "A3. Cambios de peso o apetito",
+  "A4. Insomnio o hipersomnia", "A5. Agitación o retraso psicomotor", "A6. Fatiga o pérdida de energía",
+  "A7. Inutilidad o culpa excesiva", "A8. Dificultad para concentrarse o decidir", "A9. Pensamientos de muerte"];
+const EVENTOS_INFO = {
+  "Inicial.consentimiento": "Firma del consentimiento informado",
+  "Inicial.atencion": "Aviso «¡Atención!»",
+  "Desarrollo.pacienteSeSienta": "El paciente entra y se sienta",
+  "Desarrollo.aplicarTest": "Aplicación del Inventario de Beck",
+  "Final.pacienteSeSienta": "El paciente entra y se sienta"};
+
+let paquete = null;     // el JSON completo
+let pestana = "datos";
+
+/* ---------------- Modelo ---------------- */
+function casoVacio(id){
+  return {
+    _nota: "Caso creado con el editor de casos (E3).",
+    caso: {
+      version: 1, id: id, estadoGuion: "real", titulo: `Caso ${id}`,
+      paciente: {nombre:"", edad:30, genero:"", estadoCivil:"", ocupacion:"", motivoConsulta:""},
+      terapeuta: {nombreEnIntro:""},
+      escena: {terapeuta:"TerapeutaC4", paciente:"PacienteC4", personajesCasos:[2,3]},
+      textos: {introCaso:"", bienvenida:""},
+      eventos: {Inicial:{consentimiento:6, atencion:10}, Desarrollo:{pacienteSeSienta:1, aplicarTest:8}, Final:{pacienteSeSienta:1},
+                sentarseTrasPregunta:null, llanto:null},
+      fichaDSM: {criteriosCorrectos:0, respuestas:Array(9).fill(false), retroalimentacion:Array(9).fill("")},
+      beck: {puntajeCorrecto:0, categoriaCorrecta:0, cuestionario:""},
+      rubrica: `Resources/Rubricas/RubricaCaso${id}.asset`,
+      comun: {categoriasBeck: CATEGORIAS_BECK}
+    },
+    Inicial: [], Desarrollo: [], Final: []
+  };
+}
+function dialogoVacio(personaje){
+  return {orden:0, contenido:"", tienePregunta:false, preguntaId:"", personaje:personaje||"", esImportante:false, caso:paquete.caso.id};
+}
+function preguntaVacia(id){
+  return {calificacion:1, id:id, tieneDialogo:false, personajePregunta:"", pregunta:"", srcAudio:"",
+          respuestas:[{respuesta:"",esCorrecta:true,retroalimentacion:"",srcAudio:""},{respuesta:"",esCorrecta:false,retroalimentacion:"",srcAudio:""}]};
+}
+function personajes(){
+  const s = new Set();
+  FASES.forEach(f => (paquete[f]||[]).forEach(d => d.personaje && s.add(d.personaje)));
+  if (!s.size){ s.add("Terapeuta (Terapeuta)"); s.add("Paciente (Paciente)"); }
+  return [...s];
+}
+function esTerapeuta(p){ return /terapeuta|psic[oó]log/i.test(p||""); }
+function renumerar(){ FASES.forEach(f => (paquete[f]||[]).forEach((d,i) => { d.orden = i+1; d.caso = paquete.caso.id; })); }
+function nuevoIdPregunta(){
+  const usados = new Set(FASES.flatMap(f => paquete[f].filter(d=>d.tienePregunta).map(d=>d.preguntaId)));
+  let n = 1; while (usados.has(`c${paquete.caso.id}-p${n}`)) n++;
+  return `c${paquete.caso.id}-p${n}`;
+}
+
+/* ---------------- Utilidades de UI ---------------- */
+const $ = (sel, el=document) => el.querySelector(sel);
+function h(tag, attrs={}, ...hijos){
+  const el = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})){
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "checked" || k === "value" || k === "disabled") el[k] = v;
+    else if (v !== null && v !== undefined && v !== false) el.setAttribute(k, v);
+  }
+  for (const c of hijos.flat()) if (c !== null && c !== undefined && c !== false) el.append(c.nodeType ? c : document.createTextNode(c));
+  return el;
+}
+function campo(etiqueta, valor, alCambiar, opciones={}){
+  const tipo = opciones.tipo || "text";
+  const control = tipo === "area"
+    ? h("textarea", {rows: opciones.filas||3, oninput: e => alCambiar(e.target.value)}, valor ?? "")
+    : h("input", {type:tipo, value: valor ?? "", min: opciones.min, max: opciones.max,
+                  oninput: e => alCambiar(tipo === "number" ? (e.target.value === "" ? null : Number(e.target.value)) : e.target.value)});
+  return h("div", {}, h("label", {}, etiqueta), control, opciones.ayuda ? h("p",{class:"ayuda"}, opciones.ayuda) : null);
+}
+function marcarCambio(){ actualizarContadores(); }
+
+/* ---------------- Pestañas ---------------- */
+const PESTANAS = [["datos","Datos del caso"],["Inicial","Sesión 1"],["Desarrollo","Sesión 2"],["Final","Sesión 3"],["evaluacion","Ficha DSM y Beck"],["revisar","Revisar y vista previa"]];
+function dibujarPestanas(){
+  const nav = $("#pestanas"); nav.innerHTML = "";
+  for (const [id, nombre] of PESTANAS){
+    let extra = null;
+    if (FASES.includes(id)) extra = h("span",{class:"contador"}, String(paquete[id].length));
+    if (id === "revisar"){ const n = validar().errores.length; extra = h("span",{class:"contador"+(n?" error":"")}, n ? `${n} error${n>1?"es":""}` : "OK"); }
+    nav.append(h("button", {class: id===pestana?"activo":"", onclick:()=>{ pestana=id; dibujar(); }}, nombre, extra));
+  }
+}
+function actualizarContadores(){ dibujarPestanas(); }
+
+/* ---------------- Sección: datos ---------------- */
+function dibujarDatos(){
+  const c = paquete.caso, sec = $("#sec-datos"); sec.innerHTML = "";
+  sec.append(
+    h("div",{class:"tarjeta"}, h("h2",{},"Caso"),
+      h("div",{class:"rejilla"},
+        campo("Número del caso", c.id, v=>{ c.id=v; c.rubrica=`Resources/Rubricas/RubricaCaso${v}.asset`; renumerar(); marcarCambio(); }, {tipo:"number", min:1, ayuda:"El archivo se descarga como casoN.json"}),
+        campo("Título", c.titulo, v=>{c.titulo=v; marcarCambio();}),
+        h("div",{}, h("label",{},"Estado del guion"),
+          h("select",{onchange:e=>{c.estadoGuion=e.target.value; marcarCambio();}},
+            h("option",{value:"real", selected:c.estadoGuion==="real"?"":null},"Real"),
+            h("option",{value:"prueba", selected:c.estadoGuion==="prueba"?"":null},"De prueba")))
+      )),
+    h("div",{class:"tarjeta"}, h("h2",{},"Paciente"),
+      h("div",{class:"rejilla"},
+        campo("Nombre", c.paciente.nombre, v=>{c.paciente.nombre=v; marcarCambio();}),
+        campo("Edad", c.paciente.edad, v=>{c.paciente.edad=v; marcarCambio();}, {tipo:"number", min:1}),
+        campo("Género", c.paciente.genero, v=>{c.paciente.genero=v;}),
+        campo("Estado civil", c.paciente.estadoCivil, v=>{c.paciente.estadoCivil=v;}),
+        campo("Ocupación", c.paciente.ocupacion, v=>{c.paciente.ocupacion=v; marcarCambio();})),
+      campo("Motivo de consulta", c.paciente.motivoConsulta, v=>{c.paciente.motivoConsulta=v; marcarCambio();}, {tipo:"area"})),
+    h("div",{class:"tarjeta"}, h("h2",{},"Textos de la introducción"),
+      campo("Presentación del caso (la ve el estudiante antes de empezar)", c.textos.introCaso, v=>{c.textos.introCaso=v; marcarCambio();}, {tipo:"area", filas:5, ayuda:"Admite <b>negrita</b> y <br> para saltos de línea."}),
+      campo("Bienvenida", c.textos.bienvenida, v=>{c.textos.bienvenida=v; marcarCambio();}, {tipo:"area", filas:4}),
+      campo("Nombre del psicólogo en la introducción", c.terapeuta.nombreEnIntro, v=>{c.terapeuta.nombreEnIntro=v;})),
+    h("div",{class:"tarjeta"}, h("h2",{},"Personajes en la escena"),
+      h("p",{class:"ayuda"},"Hoy la escena tiene dos parejas de personajes: la del caso 1 (TerapeutaC1, PacienteC1) y la del caso 4 (TerapeutaC4, PacienteC4). Un caso nuevo reutiliza una de ellas hasta que el diseñador agregue otra."),
+      h("div",{class:"rejilla"},
+        h("div",{}, h("label",{},"Pareja de personajes"),
+          h("select",{onchange:e=>{ const c1 = e.target.value==="1"; c.escena = c1 ? {terapeuta:"TerapeutaC1",paciente:"PacienteC1",personajesCasos:[0,1]} : {terapeuta:"TerapeutaC4",paciente:"PacienteC4",personajesCasos:[2,3]}; marcarCambio(); }},
+            h("option",{value:"1", selected:c.escena.terapeuta==="TerapeutaC1"?"":null},"Caso 1: terapeuta y paciente hombre"),
+            h("option",{value:"4", selected:c.escena.terapeuta==="TerapeutaC4"?"":null},"Caso 4: terapeuta y paciente mujer")))))
+  );
+}
+
+/* ---------------- Sección: sesiones ---------------- */
+function eventosEnFase(fase){
+  const ev = (paquete.caso.eventos||{})[fase] || {}, m = {};
+  for (const [k,pos] of Object.entries(ev)) if (Number.isInteger(pos)) (m[pos] = m[pos]||[]).push(EVENTOS_INFO[`${fase}.${k}`] || k);
+  return m;
+}
+function dibujarFase(fase){
+  const sec = $(`#sec-${fase}`); sec.innerHTML = "";
+  const lista = paquete[fase], evs = eventosEnFase(fase), pjs = personajes();
+  const nombres = {Inicial:"Sesión 1 · Inicial", Desarrollo:"Sesión 2 · Desarrollo", Final:"Sesión 3 · Final"};
+  sec.append(h("div",{class:"tarjeta"}, h("h2",{}, nombres[fase]),
+    h("p",{class:"ayuda"},"Los diálogos se muestran en este orden. Una pregunta aparece después del diálogo que la contiene. Los eventos de la escena ocurren después del diálogo marcado; ahí no puede haber una pregunta."),
+    h("div",{class:"fila"},
+      h("button",{onclick:()=>{ lista.push(dialogoVacio(pjs[0])); renumerar(); dibujar(); }},"+ Diálogo del terapeuta"),
+      h("button",{onclick:()=>{ lista.push(dialogoVacio(pjs[1]||pjs[0])); renumerar(); dibujar(); }},"+ Diálogo del paciente"))));
+
+  if (!lista.length) sec.append(h("p",{class:"vacio"},"Todavía no hay diálogos en esta sesión."));
+  lista.forEach((d, i) => {
+    const caja = h("div",{class:"dialogo " + (esTerapeuta(d.personaje)?"terapeuta":"paciente")});
+    const selPj = h("select",{onchange:e=>{ if (e.target.value==="__otro"){ const n = prompt("Nombre del personaje, por ejemplo: Fernando (Terapeuta)"); if (n) d.personaje = n; } else d.personaje = e.target.value; dibujar(); }},
+      ...pjs.map(p => h("option",{value:p, selected:p===d.personaje?"":null}, p)), h("option",{value:"__otro"},"Otro personaje…"));
+    caja.append(h("div",{class:"cabecera"},
+      h("span",{class:"num"}, `#${i}`), selPj,
+      h("label",{style:"margin:0;display:flex;gap:4px;align-items:center"}, h("input",{type:"checkbox", checked:!!d.esImportante, onchange:e=>{d.esImportante=e.target.checked;}}), "Importante (espera «Siguiente»)"),
+      ...(evs[i]||[]).map(t => h("span",{class:"evento"}, "Después: " + t)),
+      h("span",{style:"margin-left:auto"}),
+      h("button",{class:"mini", disabled:i===0, onclick:()=>{ [lista[i-1],lista[i]]=[lista[i],lista[i-1]]; renumerar(); dibujar(); }},"↑"),
+      h("button",{class:"mini", disabled:i===lista.length-1, onclick:()=>{ [lista[i+1],lista[i]]=[lista[i],lista[i+1]]; renumerar(); dibujar(); }},"↓"),
+      h("button",{class:"mini", onclick:()=>{ lista.splice(i+1,0,dialogoVacio(d.personaje)); renumerar(); dibujar(); }},"+ debajo"),
+      h("button",{class:"mini peligro", onclick:()=>{ if (confirm("¿Borrar este diálogo?")){ lista.splice(i,1); renumerar(); dibujar(); } }},"Borrar")));
+    caja.append(h("textarea",{rows:2, placeholder:"Lo que dice el personaje", oninput:e=>{d.contenido=e.target.value; marcarCambio();}}, d.contenido||""));
+    const chk = h("label",{style:"margin-top:6px;display:flex;gap:6px;align-items:center"},
+      h("input",{type:"checkbox", checked:!!d.tienePregunta, onchange:e=>{ d.tienePregunta=e.target.checked; if (d.tienePregunta){ d.preguntaId = d.preguntaId || nuevoIdPregunta(); d.pregunta = d.pregunta || preguntaVacia(d.preguntaId); d.pregunta.personajePregunta = pjs.find(esTerapeuta)||""; } else { d.preguntaId=""; delete d.pregunta; } dibujar(); }}),
+      "Después de este diálogo, el estudiante responde una pregunta");
+    caja.append(chk);
+    if (d.tienePregunta && d.pregunta) caja.append(editorPregunta(d));
+    sec.append(caja);
+  });
+}
+function editorPregunta(d){
+  const p = d.pregunta, cont = h("div",{class:"pregunta"});
+  cont.append(h("div",{class:"rejilla"},
+    campo("Id de la pregunta", d.preguntaId, v=>{ d.preguntaId=v; p.id=v; marcarCambio(); }, {ayuda:"Único en el caso. No lo cambies en los casos 1 y 4: el juego usa algunos ids."}),
+    campo("Puntos", p.calificacion, v=>{ p.calificacion=v; marcarCambio(); }, {tipo:"number", min:1}),
+    campo("Audio de la pregunta (opcional)", p.srcAudio, v=>{ p.srcAudio=v; }, {ayuda:"Ej.: AudiosPreguntas/Pregunta1"})));
+  cont.append(campo("Pregunta", p.pregunta, v=>{ p.pregunta=v; marcarCambio(); }, {tipo:"area", filas:2}));
+  cont.append(h("h3",{},"Respuestas (marca la correcta)"));
+  const nombreGrupo = "ok-" + Math.random().toString(36).slice(2);
+  p.respuestas.forEach((r, j) => {
+    cont.append(h("div",{class:"respuesta"},
+      h("input",{type:"radio", name:nombreGrupo, title:"Respuesta correcta", checked:!!r.esCorrecta, onchange:()=>{ p.respuestas.forEach((x,k)=>x.esCorrecta=(k===j)); marcarCambio(); }}),
+      h("textarea",{rows:2, placeholder:"Respuesta", oninput:e=>{r.respuesta=e.target.value; marcarCambio();}}, r.respuesta||""),
+      h("textarea",{rows:2, placeholder:r.esCorrecta?"Por qué es correcta":"Por qué no es correcta", oninput:e=>{r.retroalimentacion=e.target.value; marcarCambio();}}, r.retroalimentacion||""),
+      h("button",{class:"mini peligro", disabled:p.respuestas.length<=2, onclick:()=>{ p.respuestas.splice(j,1); if (!p.respuestas.some(x=>x.esCorrecta)) p.respuestas[0].esCorrecta=true; dibujar(); }},"×")));
+  });
+  cont.append(h("button",{class:"mini", disabled:p.respuestas.length>=4, onclick:()=>{ p.respuestas.push({respuesta:"",esCorrecta:false,retroalimentacion:"",srcAudio:""}); dibujar(); }},"+ Respuesta (máx. 4)"));
+  return cont;
+}
+
+/* ---------------- Sección: evaluación ---------------- */
+function dibujarEvaluacion(){
+  const c = paquete.caso, sec = $("#sec-evaluacion"); sec.innerHTML = "";
+  const dsm = c.fichaDSM;
+  const rejilla = h("div",{class:"criterios"});
+  CRITERIOS_DSM.forEach((nombre, i) => {
+    rejilla.append(
+      h("input",{type:"checkbox", checked:!!dsm.respuestas[i], onchange:e=>{ dsm.respuestas[i]=e.target.checked; dsm.criteriosCorrectos = dsm.respuestas.filter(Boolean).length; dibujar(); }}),
+      h("strong",{style:"font-size:13px"}, nombre),
+      h("input",{type:"text", value:dsm.retroalimentacion[i]||"", placeholder:"Retroalimentación: qué dijo (o no dijo) el paciente", oninput:e=>{dsm.retroalimentacion[i]=e.target.value; marcarCambio();}}));
+  });
+  sec.append(h("div",{class:"tarjeta"}, h("h2",{},"Ficha DSM-5-TR (episodio depresivo)"),
+    h("p",{class:"ayuda"},`Marca los criterios que el paciente cumple. El estudiante debe escribir ${dsm.criteriosCorrectos} criterio(s). La retroalimentación se muestra al terminar la ficha.`),
+    rejilla));
+  const cat = CATEGORIAS_BECK[c.beck.categoriaCorrecta] || CATEGORIAS_BECK[0];
+  sec.append(h("div",{class:"tarjeta"}, h("h2",{},"Inventario de Depresión de Beck (BDI-II)"),
+    h("div",{class:"rejilla"},
+      campo("Puntaje correcto (0–63)", c.beck.puntajeCorrecto, v=>{ c.beck.puntajeCorrecto=v; const k = CATEGORIAS_BECK.findIndex(x=>v>=x.desde&&v<=x.hasta); if (k>=0) c.beck.categoriaCorrecta=k; dibujar(); }, {tipo:"number", min:0, max:63}),
+      h("div",{}, h("label",{},"Categoría correcta"), h("input",{type:"text", value:`${cat.categoria} (${cat.desde}–${cat.hasta})`, disabled:true}), h("p",{class:"ayuda"},"Se calcula sola a partir del puntaje."))),
+    h("p",{class:"ayuda"},"Las respuestas del paciente en el cuestionario todavía están en la escena (un cuestionario por caso). Para un caso nuevo, el diseñador duplica uno y se anota aquí su nombre."),
+    campo("Cuestionario en la escena", c.beck.cuestionario, v=>{c.beck.cuestionario=v;})));
+  const ev = c.eventos, llanto = ev.llanto;
+  sec.append(h("div",{class:"tarjeta"}, h("h2",{},"Eventos de la escena"),
+    h("p",{class:"ayuda"},"Número del diálogo (el #) después del cual ocurre cada evento. En esa posición no puede haber una pregunta."),
+    h("div",{class:"rejilla"},
+      ...Object.entries(EVENTOS_INFO).map(([k, nombre]) => { const [f, e] = k.split("."); return campo(`${nombre} (${f})`, ev[f]?.[e], v=>{ ev[f]=ev[f]||{}; ev[f][e]=v; marcarCambio(); }, {tipo:"number", min:0}); })),
+    h("h3",{},"Llanto del paciente (opcional)"),
+    h("label",{style:"display:flex;gap:6px;align-items:center"}, h("input",{type:"checkbox", checked:!!llanto, onchange:e=>{ ev.llanto = e.target.checked ? {textoQueLoInicia:"", preguntaId:"", respuestaQueLoDetiene:""} : null; dibujar(); }}), "El paciente llora en algún momento"),
+    llanto ? h("div",{class:"rejilla"},
+      campo("Diálogo que lo inicia (texto exacto)", llanto.textoQueLoInicia, v=>{llanto.textoQueLoInicia=v; marcarCambio();}, {tipo:"area", filas:2}),
+      campo("Id de la pregunta que lo resuelve", llanto.preguntaId, v=>{llanto.preguntaId=v; marcarCambio();}),
+      campo("Respuesta que lo detiene (texto exacto)", llanto.respuestaQueLoDetiene, v=>{llanto.respuestaQueLoDetiene=v; marcarCambio();})) : null));
+}
+
+/* ---------------- Validación (mismas reglas que validar_paquetes.py) ---------------- */
+function validar(){
+  const errores = [], avisos = [], c = paquete.caso;
+  if (!Number.isInteger(c.id) || c.id < 1) errores.push("El número del caso debe ser un entero mayor que 0.");
+  if (!c.titulo?.trim()) errores.push("Falta el título del caso.");
+  if (!c.paciente.nombre?.trim()) errores.push("Falta el nombre del paciente.");
+  if (!c.paciente.ocupacion?.trim()) avisos.push("Falta la ocupación del paciente.");
+  if (!c.paciente.motivoConsulta?.trim()) errores.push("Falta el motivo de consulta.");
+  if (!c.textos.introCaso?.trim()) errores.push("Falta la presentación del caso (pestaña Datos).");
+  if (c.estadoGuion === "prueba") avisos.push("El guion está marcado como de prueba.");
+  const ids = new Map(), textos = [];
+  for (const f of FASES){
+    const L = paquete[f];
+    if (!L.length){ errores.push(`${f}: no tiene diálogos.`); continue; }
+    L.forEach((d, i) => {
+      const lugar = `${f} #${i}`;
+      textos.push(d.contenido||"");
+      if (!d.personaje?.trim()) errores.push(`${lugar}: falta el personaje.`);
+      if (!d.contenido?.trim() && !d.tienePregunta) errores.push(`${lugar}: el diálogo está vacío.`);
+      if (d.tienePregunta){
+        const p = d.pregunta;
+        if (!d.preguntaId?.trim() || /[\/]/.test(d.preguntaId)) errores.push(`${lugar}: id de pregunta vacío o no válido.`);
+        else if (ids.has(d.preguntaId)) errores.push(`${lugar}: el id «${d.preguntaId}» ya se usa en ${ids.get(d.preguntaId)}.`);
+        else ids.set(d.preguntaId, lugar);
+        if (!p || !p.pregunta?.trim()) errores.push(`${lugar}: falta el texto de la pregunta.`);
+        else {
+          if ((p.respuestas||[]).length < 2) errores.push(`${lugar}: la pregunta necesita al menos 2 respuestas.`);
+          if (!(p.respuestas||[]).some(r=>r.esCorrecta)) errores.push(`${lugar}: ninguna respuesta es correcta.`);
+          (p.respuestas||[]).forEach((r,k)=>{ if (!r.respuesta?.trim()) errores.push(`${lugar}: la respuesta ${k+1} está vacía.`);
+            if (!r.retroalimentacion?.trim() || /PENDIENTE/.test(r.retroalimentacion)) avisos.push(`${lugar}: la respuesta ${k+1} no tiene retroalimentación.`); });
+          if (!Number.isInteger(p.calificacion) || p.calificacion <= 0) errores.push(`${lugar}: los puntos deben ser un entero mayor que 0.`);
+        }
+      }
+    });
+    for (const [k, pos] of Object.entries(c.eventos[f]||{})){
+      const nombre = EVENTOS_INFO[`${f}.${k}`] || k;
+      if (!Number.isInteger(pos) || pos < 0) errores.push(`Evento «${nombre}»: la posición debe ser un número.`);
+      else if (pos >= L.length) errores.push(`Evento «${nombre}»: la posición ${pos} no existe (${f} tiene ${L.length} diálogos).`);
+      else if (L[pos].tienePregunta) errores.push(`Evento «${nombre}»: en ${f} #${pos} hay una pregunta y el evento no ocurriría.`);
+    }
+  }
+  const ll = c.eventos.llanto;
+  if (ll){
+    if (!textos.includes(ll.textoQueLoInicia)) errores.push("Llanto: el texto que lo inicia no coincide exacto con ningún diálogo.");
+    const d = FASES.flatMap(f=>paquete[f]).find(x=>x.tienePregunta && x.preguntaId===ll.preguntaId);
+    if (!d) errores.push(`Llanto: no hay una pregunta con id «${ll.preguntaId}».`);
+    else if (!d.pregunta.respuestas.some(r=>r.respuesta===ll.respuestaQueLoDetiene)) errores.push("Llanto: la respuesta que lo detiene no coincide exacto con ninguna respuesta (ojo con los espacios).");
+  }
+  const dsm = c.fichaDSM;
+  if (dsm.respuestas.length !== 9) errores.push("Ficha DSM: deben ser 9 criterios.");
+  if (!dsm.respuestas.some(Boolean)) avisos.push("Ficha DSM: no hay ningún criterio marcado.");
+  dsm.retroalimentacion.forEach((t,i)=>{ if (!t?.trim()) errores.push(`Ficha DSM: falta la retroalimentación de ${CRITERIOS_DSM[i].split(".")[0]}.`); });
+  const b = c.beck;
+  if (!Number.isInteger(b.puntajeCorrecto) || b.puntajeCorrecto < 0 || b.puntajeCorrecto > 63) errores.push("Beck: el puntaje debe estar entre 0 y 63.");
+  return {errores, avisos};
+}
+
+/* ---------------- Sección: revisar ---------------- */
+function dibujarRevisar(){
+  const sec = $("#sec-revisar"); sec.innerHTML = "";
+  const {errores, avisos} = validar();
+  sec.append(h("div",{class:"tarjeta"}, h("h2",{},"Revisión"),
+    errores.length ? h("p",{}, `${errores.length} error(es): hay que corregirlos antes de usar el caso.`) : h("p",{class:"ok"},"Sin errores. El caso se puede descargar y cargar en el juego."),
+    h("ul",{class:"problemas"}, ...errores.map(e=>h("li",{class:"error"},e)), ...avisos.map(a=>h("li",{class:"aviso"},"Aviso: "+a)))));
+  const vista = h("div",{class:"tarjeta vista"}, h("h2",{},"Vista previa en orden"));
+  const c = paquete.caso;
+  vista.append(h("p",{}, h("strong",{}, c.titulo), ` · ${c.paciente.nombre}, ${c.paciente.edad} años. ${c.paciente.motivoConsulta}`));
+  for (const f of FASES){
+    vista.append(h("h3",{}, {Inicial:"Sesión 1",Desarrollo:"Sesión 2",Final:"Sesión 3"}[f]));
+    const evs = eventosEnFase(f);
+    paquete[f].forEach((d,i)=>{
+      vista.append(h("p",{}, h("strong",{}, (d.personaje||"¿?").split(" (")[0] + ": "), d.contenido || h("span",{class:"vacio"},"(vacío)")));
+      if (d.tienePregunta && d.pregunta){
+        vista.append(h("div",{class:"q"}, h("strong",{},"Pregunta: "), d.pregunta.pregunta,
+          h("ul",{}, ...d.pregunta.respuestas.map(r=>h("li",{}, (r.esCorrecta?"✔ ":"✘ ") + r.respuesta)))));
+      }
+      (evs[i]||[]).forEach(t=>vista.append(h("p",{class:"evento", style:"display:inline-block"}, "→ " + t)));
+    });
+  }
+  sec.append(vista);
+}
+
+/* ---------------- Dibujo general ---------------- */
+function dibujar(){
+  dibujarPestanas();
+  document.querySelectorAll("main section").forEach(s=>s.classList.remove("activa"));
+  const id = FASES.includes(pestana) ? `sec-${pestana}` : `sec-${pestana}`;
+  ({datos:dibujarDatos, evaluacion:dibujarEvaluacion, revisar:dibujarRevisar}[pestana] || (()=>dibujarFase(pestana)))();
+  $("#"+id).classList.add("activa");
+}
+
+/* ---------------- Abrir / descargar ---------------- */
+function cargar(json){
+  const d = JSON.parse(json);
+  if (!d.Inicial || !d.Desarrollo || !d.Final) throw new Error("El archivo no tiene las fases Inicial, Desarrollo y Final.");
+  if (!d.caso){
+    const n = Number(prompt("Este archivo no tiene el bloque 'caso' (E1). ¿Qué número de caso es?", "5")) || 5;
+    d.caso = casoVacio(n).caso;
+  }
+  d.caso.eventos = d.caso.eventos || casoVacio(d.caso.id).caso.eventos;
+  d.caso.fichaDSM = d.caso.fichaDSM || casoVacio(d.caso.id).caso.fichaDSM;
+  d.caso.beck = d.caso.beck || casoVacio(d.caso.id).caso.beck;
+  paquete = d; pestana = "datos"; renumerar(); dibujar();
+}
+$("#archivo").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => { try { cargar(t); } catch (err) { alert("No se pudo abrir el archivo: " + err.message); } });
+  e.target.value = "";
+});
+$("#btnNuevo").addEventListener("click", () => {
+  if (paquete && !confirm("Se descartará el caso abierto. ¿Continuar?")) return;
+  const n = Number(prompt("Número del caso nuevo", "5")) || 5;
+  paquete = casoVacio(n); pestana = "datos"; dibujar();
+});
+$("#btnDescargar").addEventListener("click", () => {
+  const {errores} = validar();
+  if (errores.length && !confirm(`El caso tiene ${errores.length} error(es). ¿Descargar igual para seguir después?`)) return;
+  renumerar();
+  const texto = JSON.stringify(paquete, null, 2) + "\n";
+  const a = h("a", {href: URL.createObjectURL(new Blob([texto], {type:"application/json"})), download:`caso${paquete.caso.id}.json`});
+  document.body.append(a); a.click(); a.remove();
+});
+window.addEventListener("beforeunload", e => { if (paquete) { e.preventDefault(); e.returnValue = ""; } });
+
+paquete = casoVacio(5);
+dibujar();
+</script>
+</body>
+</html>
