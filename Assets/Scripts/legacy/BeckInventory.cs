@@ -125,8 +125,14 @@ public class BeckInventory : MonoBehaviour
             return;
         }
 
-        CaseSetupSO config = apiManager.GetCaseSetup(apiManager.nroCaso);
-        int puntajeCorrecto = config != null ? config.puntajeCorrectoBeck : (listResultados != null && listResultados.Length >= apiManager.nroCaso ? listResultados[apiManager.nroCaso - 1] : 32);
+        // E2 (#66): el puntaje correcto sale del paquete (caso.beck.puntajeCorrecto)
+        int puntajeCorrecto = CasoEnJuego.Paquete.beck.puntajeCorrecto;
+        if (puntajeCorrecto <= 0)
+        {
+            int i = CasoEnJuego.IndiceCuestionarioBeck;
+            puntajeCorrecto = listResultados != null && i < listResultados.Length ? listResultados[i] : 32;
+            Debug.LogWarning($"[BeckInventory] El paquete del caso {CasoEnJuego.Id} no trae beck.puntajeCorrecto: se usa {puntajeCorrecto}.");
+        }
 
         if (resultadoIngresado != puntajeCorrecto)
         {
@@ -177,9 +183,8 @@ public class BeckInventory : MonoBehaviour
         panelAlerta.SetActive(false);
         panelBeck.SetActive(false);
 
-        int caso = apiManager.nroCaso;
-        if (escenarioTrabPsicologo != null) escenarioTrabPsicologo.SetActive(caso == 1);
-        if (escenarioTrabPsicologo4 != null) escenarioTrabPsicologo4.SetActive(caso == 4);
+        if (escenarioTrabPsicologo != null) escenarioTrabPsicologo.SetActive(CasoEnJuego.UsaEscenaCaso1);
+        if (escenarioTrabPsicologo4 != null) escenarioTrabPsicologo4.SetActive(CasoEnJuego.UsaEscenaCaso4);
 
         if (fnCaso != null) fnCaso.activarPreguntaBeck();
         if (panelRetroalimentacionFase != null) panelRetroalimentacionFase.SetActive(false);
@@ -192,12 +197,12 @@ public class BeckInventory : MonoBehaviour
      StartCoroutine(escribirTexto(notaBeck, txtNota, btnAceptar));
 
         nroCaso = apiManager.nroCaso;
-        if (nroCaso == 1)
+        if (CasoEnJuego.UsaEscenaCaso1)
         {
             escenarioTrabPsicologo.SetActive(true);
 
         }
-        else if (nroCaso == 4)
+        else if (CasoEnJuego.UsaEscenaCaso4)
         {
             escenarioTrabPsicologo4.SetActive(true);
         }
@@ -207,12 +212,12 @@ public class BeckInventory : MonoBehaviour
         btnAceptar.GetComponent<Button>().onClick.AddListener(() => {
             objectGuia.SetActive(false);
             panelBeck.SetActive(true);
-            if (nroCaso == 1)
+            if (CasoEnJuego.UsaEscenaCaso1)
             {
                 escenarioTrabPsicologo.SetActive(false);
 
             }
-            else if (nroCaso == 4)
+            else if (CasoEnJuego.UsaEscenaCaso4)
             {
                 escenarioTrabPsicologo4.SetActive(false);
             }
@@ -226,8 +231,10 @@ public class BeckInventory : MonoBehaviour
             lblEncabezado[i].gameObject.SetActive(false);
 
         }
-        uiCuestionarioBeck[nroCaso - 1].SetActive(true);
-        lblEncabezado[nroCaso - 1].gameObject.SetActive(true);
+        // El cuestionario que se muestra sale del paquete (caso.beck.cuestionario)
+        int cuestionario = Mathf.Clamp(CasoEnJuego.IndiceCuestionarioBeck, 0, uiCuestionarioBeck.Length - 1);
+        uiCuestionarioBeck[cuestionario].SetActive(true);
+        lblEncabezado[cuestionario].gameObject.SetActive(true);
     }
 
     IEnumerator escribirTexto(string texto, TextMeshProUGUI txt, GameObject btn)
@@ -285,11 +292,11 @@ public class BeckInventory : MonoBehaviour
         audioPuerta.Play();
         txtAnimaciones.text = "(Paciente toca la puerta) \n" +
            "(Terapeuta abre la puerta e invita a pasar a la paciente)";
-        if (nroCaso == 1)
+        if (CasoEnJuego.UsaEscenaCaso1)
         {
             PerAbriPuerta.SetActive(true);
             animTerapeuta.SetBool("abrir", true);
-        }else if (nroCaso == 4)
+        }else if (CasoEnJuego.UsaEscenaCaso4)
         {
             PerAbriPuertaC4.SetActive(true);
             animTerapeutaC4.SetBool("abrir", true);
@@ -301,12 +308,12 @@ public class BeckInventory : MonoBehaviour
         
         yield return new WaitForSeconds(animAbrir.length / 2);
        
-        if (nroCaso == 1)
+        if (CasoEnJuego.UsaEscenaCaso1)
         {
            
             animTerapeuta.SetBool("abrir", false);
         }
-        else if (nroCaso == 4)
+        else if (CasoEnJuego.UsaEscenaCaso4)
         {
             animTerapeutaC4.SetBool("abrir", false);
         }
@@ -321,12 +328,12 @@ public class BeckInventory : MonoBehaviour
         dialogosManager.darFuncionBtnAceptar();
         camaraAnimacion.SetActive(false);
         panelAnimaciones.SetActive(false);
-        if (nroCaso == 1)
+        if (CasoEnJuego.UsaEscenaCaso1)
         {
 
             PerAbriPuerta.SetActive(false);
         }
-        else if (nroCaso == 4)
+        else if (CasoEnJuego.UsaEscenaCaso4)
         {
             PerAbriPuertaC4.SetActive(false);
         }

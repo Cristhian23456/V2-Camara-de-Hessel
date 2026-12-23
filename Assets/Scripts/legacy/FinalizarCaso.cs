@@ -99,7 +99,8 @@ public class FinalizarCaso : MonoBehaviour
         }
 
         // 2. Determinar cuál es la respuesta correcta según el caso
-        int indexCorrecto = (apiManager.getNroCaso() == 1) ? 0 : 3; // Caso 1: Indice 0 es correcto. Caso 4: Indice 3 es correcto.
+        // E2 (#66): la categoría de Beck correcta sale del paquete (caso.beck.categoriaCorrecta)
+        int indexCorrecto = CasoEnJuego.Paquete.beck.categoriaCorrecta;
 
         // 3. Asignar lógica a TODOS los toggles de forma dinámica
         for (int i = 0; i < listToggle.Length; i++)

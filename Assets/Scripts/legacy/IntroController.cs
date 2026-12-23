@@ -54,18 +54,10 @@ public class IntroController : MonoBehaviour
         panelIntroduccion.SetActive(true);
         Debug.Log("N�mero aleatorio recibido en IntroController: " + numeroAleatorio);
 
-        if (numeroAleatorio == 1)
-        {
-            StartCoroutine(escribirIntro(introCaso1[0]));
-            audioSource.clip = audioBienvenidaGeneral;
-            audioSource.Play();
-        }
-        else if (numeroAleatorio == 4)
-        {
-            audioSource.clip = audioBienvenidaGeneral;
-            audioSource.Play();
-            StartCoroutine(escribirIntro(introCaso4[0]));
-        }
+        // E2 (#66): los textos salen del paquete; introCaso1/introCaso4 quedan de respaldo
+        audioSource.clip = audioBienvenidaGeneral;
+        audioSource.Play();
+        StartCoroutine(escribirIntro(Texto(CasoEnJuego.Paquete.comun.introGeneral, 0)));
       
         btnAceptar.GetComponent<Button>().onClick.RemoveAllListeners();
         btnAceptar.GetComponent<Button>().onClick.AddListener(() =>
@@ -74,6 +66,13 @@ public class IntroController : MonoBehaviour
 
 
         });
+    }
+
+    private string Texto(string delPaquete, int indice)
+    {
+        if (!string.IsNullOrEmpty(delPaquete)) return delPaquete;
+        string[] respaldo = CasoEnJuego.UsaEscenaCaso4 ? introCaso4 : introCaso1;
+        return respaldo != null && indice < respaldo.Length ? respaldo[indice] : "";
     }
 
     IEnumerator escribirIntro(string texto)
@@ -86,18 +85,14 @@ public class IntroController : MonoBehaviour
     public void cambiarDialgo(int numeroAleatorio)
     {
         btnAceptar.gameObject.SetActive(false);
-        if (numeroAleatorio == 1)
+        // El audio grabado narra la intro de los casos 1 y 4: un caso nuevo muestra su texto sin audio.
+        AudioClip audioCaso = CasoEnJuego.Id == 1 ? audioIntroC1 : CasoEnJuego.Id == 4 ? audioIntroC2 : null;
+        if (audioCaso != null)
         {
-            audioSource.clip = audioIntroC1;
+            audioSource.clip = audioCaso;
             audioSource.Play();
-            StartCoroutine(escribirIntro(introCaso1[1]));
         }
-        else if (numeroAleatorio == 4)
-        {
-            audioSource.clip = audioIntroC2;
-            audioSource.Play();
-            StartCoroutine(escribirIntro(introCaso4[1]));
-        }
+        StartCoroutine(escribirIntro(Texto(CasoEnJuego.Paquete.textos.introCaso, 1)));
         btnAceptar.GetComponent<Button>().onClick.RemoveAllListeners();
         btnAceptar.GetComponent<Button>().onClick.AddListener(() =>
         {

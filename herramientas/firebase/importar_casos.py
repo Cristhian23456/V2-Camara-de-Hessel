@@ -26,7 +26,8 @@ RAIZ = Path(__file__).resolve().parents[2]
 RESPALDO = RAIZ / "Assets" / "StreamingAssets" / "Respaldo"
 RECURSOS = RAIZ / "Assets" / "Audio"  # enlazados en CatalogoAudios (#70)
 FASES = ("Inicial", "Desarrollo", "Final")
-CASOS = (1, 4)
+# Casos disponibles: los paquetes casoN.json que haya en la carpeta (E2 · #66)
+CASOS = tuple(sorted(int(p.stem[4:]) for p in RESPALDO.glob("caso*.json") if p.stem[4:].isdigit())) or (1, 4)
 
 # Posiciones (desde 0) donde DialogosManager dispara un evento: ahí no puede haber una pregunta,
 # porque el evento no ocurriría.
@@ -37,11 +38,23 @@ EVENTOS = {
         "Desarrollo": {1: "el paciente se sienta", 8: "aplicación del test"}},
 }
 MAX_OPERACIONES = 500  # límite de Firestore por lote
+NOMBRES_EVENTOS = {"consentimiento": "firma del consentimiento", "atencion": "punto de atención",
+                   "pacienteSeSienta": "el paciente se sienta", "aplicarTest": "aplicación del test"}
+
+
+def eventos_de(caso, datos):
+    """Posiciones de los eventos: las del paquete (E2) o, si no las trae, las históricas de los casos 1 y 4."""
+    ev = (datos.get("caso") or {}).get("eventos")
+    if not isinstance(ev, dict):
+        return EVENTOS.get(caso, {})
+    return {f: {p: NOMBRES_EVENTOS.get(k, k) for k, p in (ev.get(f) or {}).items()
+                if isinstance(p, int) and not isinstance(p, bool) and p >= 0} for f in FASES}
 
 
 def convertir(caso, datos):
     """Devuelve (dialogos, preguntas, errores, avisos); los dos primeros son {id: documento}."""
     dialogos, preguntas, errores, avisos = {}, {}, [], []
+    eventos = eventos_de(caso, datos)
 
     for fase in FASES:
         items = datos.get(fase)
@@ -73,7 +86,7 @@ def convertir(caso, datos):
             if not contenido.strip() and not tiene:
                 errores.append(f"{lugar}: falta 'contenido'")
 
-            evento = EVENTOS.get(caso, {}).get(fase, {}).get(pos)
+            evento = eventos.get(fase, {}).get(pos)
             if evento and tiene:
                 errores.append(f"{lugar}: es una pregunta, pero en esa posición el juego lanza '{evento}'")
 
@@ -97,7 +110,7 @@ def convertir(caso, datos):
                 "esImportante": bool(d.get("esImportante")),
             }
 
-        for pos, evento in EVENTOS.get(caso, {}).get(fase, {}).items():
+        for pos, evento in eventos.get(fase, {}).items():
             if pos >= len(items):
                 errores.append(f"{fase}: solo hay {len(items)} diálogos y no se llega a '{evento}' (posición {pos + 1})")
 
@@ -148,8 +161,11 @@ def revisar_audio(src, lugar, avisos):
         avisos.append(f"{lugar}: no existe el audio '{src}' en Assets/Audio")
 
 
-def subir(db, caso, dialogos, preguntas):
-    """Escribe el caso y borra lo que sobra. En un solo lote: o se aplica todo o nada."""
+def subir(db, caso, dialogos, preguntas, paquete=None):
+    """Escribe el caso y borra lo que sobra. En un solo lote: o se aplica todo o nada.
+
+    paquete: bloque "caso" del paquete (E1). Se guarda como texto JSON en casos/casoN.paqueteJson
+    y el juego lo lee tal cual (E2), sin convertir cada campo al formato de Firestore."""
     ref = db.collection("casos").document(f"caso{caso}")
     nuevos = {"dialogos": dialogos, "preguntas": preguntas}
     sobran = [doc.reference
@@ -162,7 +178,10 @@ def subir(db, caso, dialogos, preguntas):
         raise SystemExit(f"El caso {caso} necesita {total} operaciones y el límite por lote es {MAX_OPERACIONES}.")
 
     lote = db.batch()
-    lote.set(ref, {"numero": caso, "dialogos": len(dialogos), "preguntas": len(preguntas)})
+    datos_caso = {"numero": caso, "dialogos": len(dialogos), "preguntas": len(preguntas)}
+    if paquete:
+        datos_caso["paqueteJson"] = json.dumps(paquete, ensure_ascii=False)
+    lote.set(ref, datos_caso)
     for nombre, docs in nuevos.items():
         for doc_id, doc in docs.items():
             lote.set(ref.collection(nombre).document(doc_id), doc)
@@ -221,7 +240,7 @@ def main(argv=None):
         for e in errores:
             print(f"  ERROR: {e}")
         hay_errores |= bool(errores)
-        listos.append((caso, dialogos, preguntas))
+        listos.append((caso, dialogos, preguntas, datos.get("caso")))
 
     if hay_errores:
         print("No se subió nada: corrige los errores y vuelve a ejecutar.")
@@ -231,8 +250,8 @@ def main(argv=None):
         return 0
 
     db = conectar(args.clave)
-    for caso, dialogos, preguntas in listos:
-        borrados = subir(db, caso, dialogos, preguntas)
+    for caso, dialogos, preguntas, paquete in listos:
+        borrados = subir(db, caso, dialogos, preguntas, paquete)
         print(f"caso {caso}: subido ({borrados} documentos viejos borrados)")
     return 0
 

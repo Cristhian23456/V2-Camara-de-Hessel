@@ -144,55 +144,30 @@ public class FichaDiagnostico : MonoBehaviour
         }
         else
         {
-            CaseSetupSO config = apiManager.GetCaseSetup(apiManager.getNroCaso());
-            if (config != null)
+            // E2 (#66): número de criterios y criterios correctos (A1-A9) salen del paquete
+            PaqueteCaso.FichaDSMCaso ficha = CasoEnJuego.Paquete.fichaDSM;
+            bool[] correctas = ficha.respuestas != null && ficha.respuestas.Length > 0 ? ficha.respuestas : RespuestasLegacy();
+            int criteriosCorrectos = ficha.respuestas != null && ficha.respuestas.Length > 0 ? ficha.criteriosCorrectos : CriteriosLegacy();
+            if (criteriosIngresados == criteriosCorrectos)
             {
-                if (criteriosObservados == config.criteriosCorrectosDSM)
+                if (comprobarRespuest(correctas))
                 {
-                    if (verificarRespuestasCaso(config))
+                    MostrarAlerta("Felicitaciones, has realizado correctamente el conteo de los criterios del DSM-V TR", true);
+                    if (estado)
                     {
-                        MostrarAlerta("Felicitaciones, has realizado correctamente el conteo de los criterios del DSM-V TR", true);
-                        if (estado)
-                        {
-                            calificacion.incrementar(calificacion.valorPregunta, RubricaCaso.FICHA_DSM);
-                            calificacion.incrementarFinal(calificacion.valorPregunta, RubricaCaso.FICHA_DSM);
-                            calificacion.incrementarContador();
-                            estado = false;
-                            
-                            // Mostrar la retroalimentación
-                            vistaFicha.presentarLista(config.respuestasCorrectasDSM, listaRespuestaObtenidas, apiManager.getNroCaso());
-                        }
+                        calificacion.incrementar(calificacion.valorPregunta, RubricaCaso.FICHA_DSM);
+                        calificacion.incrementarFinal(calificacion.valorPregunta, RubricaCaso.FICHA_DSM);
+                        calificacion.incrementarContador();
+                        estado = false;
+
+                        // Mostrar la retroalimentación
+                        vistaFicha.presentarLista(correctas, listaRespuestaObtenidas, CasoEnJuego.Id);
                     }
-                }
-                else
-                {
-                    MostrarAlerta("Los criterios escritos no están de acuerdo con el caso clínico, revísalos nuevamente.", false);
                 }
             }
             else
             {
-                // Fallback legacy
-                int index = (nroCaso == 1) ? 0 : 1;
-                if (listResultados[index] == criteriosIngresados)
-                {
-                    if (verificarRespuestasCasoLegacy())
-                    {
-                        MostrarAlerta("Felicitaciones, has realizado correctamente el conteo de los criterios del DSM-V TR", true);
-                        if (estado)
-                        {
-                            calificacion.incrementar(calificacion.valorPregunta, RubricaCaso.FICHA_DSM);
-                            calificacion.incrementarFinal(calificacion.valorPregunta, RubricaCaso.FICHA_DSM);
-                            calificacion.incrementarContador();
-                            estado = false;
-                            
-                            vistaFicha.presentarLista(nroCaso == 1 ? listRespuestaC1 : listRespuestaC4, listaRespuestaObtenidas, nroCaso);
-                        }
-                    }
-                }
-                else
-                {
-                    MostrarAlerta("Los criterios escritos no están de acuerdo con el caso clínico, revísalos nuevamente.", false);
-                }
+                MostrarAlerta("Los criterios escritos no están de acuerdo con el caso clínico, revísalos nuevamente.", false);
             }
         }
     }
@@ -256,10 +231,10 @@ public class FichaDiagnostico : MonoBehaviour
         StartCoroutine(escribirTexto(notaTexto, txtNota, btnAceptar));
         audioSource.clip = audioFinFase;
         audioSource.Play();
-        if (apiManager.getNroCaso() == 1)
+        if (CasoEnJuego.UsaEscenaCaso1)
         {
             escenarioTrabPsicologoC1.SetActive(true);
-        }else if (apiManager.getNroCaso() == 4)
+        }else if (CasoEnJuego.UsaEscenaCaso4)
         {
             escenarioTrabPsicologoC4.SetActive(true);
         }
@@ -268,11 +243,11 @@ public class FichaDiagnostico : MonoBehaviour
         btnAceptar.GetComponent<Button>().onClick.AddListener(()=>{
             objectGuia.SetActive(false);
             panelFicha.SetActive(true);
-            if (apiManager.getNroCaso() == 1)
+            if (CasoEnJuego.UsaEscenaCaso1)
             {
                 escenarioTrabPsicologoC1.SetActive(false);
             }
-            else if (apiManager.getNroCaso() == 4)
+            else if (CasoEnJuego.UsaEscenaCaso4)
             {
                 escenarioTrabPsicologoC4.SetActive(false);
             }
@@ -289,37 +264,18 @@ public class FichaDiagnostico : MonoBehaviour
         }
     }
 
-    public bool verificarRespuestasCaso(CaseSetupSO config)
+    // Respaldo si el paquete no trae la ficha DSM: valores guardados en la escena para los casos 1 y 4.
+    private bool[] RespuestasLegacy()
     {
-        bool esCorrecta = true;
-        for (int i = 0; i < config.respuestasCorrectasDSM.Length; i++)
-        {
-            if (config.respuestasCorrectasDSM[i] != listaRespuestaObtenidas[i])
-            {
-                MostrarAlerta("Los criterios que seleccionaste no están de acuerdo con el caso clínico.", false);
-                esCorrecta = false;
-                calificacion.decrementar(calificacion.valorIncorrecto, RubricaCaso.FICHA_DSM);
-                break;
-            }
-        }
-        return esCorrecta;
+        Debug.LogWarning($"[FichaDiagnostico] El paquete del caso {CasoEnJuego.Id} no trae fichaDSM: se usan los valores de la escena.");
+        return CasoEnJuego.UsaEscenaCaso4 ? listRespuestaC4 : listRespuestaC1;
     }
 
-    public bool verificarRespuestasCasoLegacy()
+    private int CriteriosLegacy()
     {
-        bool verificado=false;
-        switch (nroCaso)
-        {
-            case 1:
-                verificado= comprobarRespuest(listRespuestaC1);
-                break;
-            case 4:
-                verificado =comprobarRespuest(listRespuestaC4);
-                break;
-        }
-
-        return verificado;
+        return listResultados != null && listResultados.Length > 1 ? listResultados[CasoEnJuego.UsaEscenaCaso4 ? 1 : 0] : 0;
     }
+
     public bool comprobarRespuest(bool [] list)
     {
         bool esCorrecta=true;
@@ -360,11 +316,11 @@ public class FichaDiagnostico : MonoBehaviour
         auidoPuerta.Play();
         txtAnimaciones.text = "(Paciente toca la puerta) \n" +
          "(Terapeuta abre la puerta e invita a pasar al paciente)";
-        if (apiManager.getNroCaso() == 1)
+        if (CasoEnJuego.UsaEscenaCaso1)
         {
             PerAbriPuerta1.SetActive(true);
             animTerapeuta1.SetBool("abrir", true);
-        }else if (apiManager.getNroCaso() == 4)
+        }else if (CasoEnJuego.UsaEscenaCaso4)
         {
             PerAbriPuerta4.SetActive(true);
             animTerapeuta4.SetBool("abrir", true);
@@ -375,11 +331,11 @@ public class FichaDiagnostico : MonoBehaviour
 
         
         yield return new WaitForSeconds(animAbrir.length / 2);
-        if (apiManager.getNroCaso() == 1)
+        if (CasoEnJuego.UsaEscenaCaso1)
         {
             animTerapeuta1.SetBool("abrir", false);
         }
-        else if (apiManager.getNroCaso() == 4)
+        else if (CasoEnJuego.UsaEscenaCaso4)
         {
             animTerapeuta4.SetBool("abrir", false);
         }
@@ -395,10 +351,10 @@ public class FichaDiagnostico : MonoBehaviour
         dialogosManager.darFuncionBtnAceptar();
         camaraAnimacion.SetActive(false);
         panelAnimaciones.SetActive(false);
-        if (apiManager.getNroCaso() == 1)
+        if (CasoEnJuego.UsaEscenaCaso1)
         {
             PerAbriPuerta1.SetActive(false);
-        }else if(apiManager.getNroCaso() == 4){
+        }else if(CasoEnJuego.UsaEscenaCaso4){
             PerAbriPuerta4.SetActive(false);
         }
      

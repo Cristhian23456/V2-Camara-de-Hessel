@@ -47,6 +47,12 @@ public static class FirestoreJson
         return lista;
     }
 
+    /// <summary>Campos "fields" de un documento suelto, ya convertidos.</summary>
+    public static Dictionary<string, object> LeerCampos(object campos)
+    {
+        return Mapa(campos);
+    }
+
     private static Dictionary<string, object> Mapa(object campos)
     {
         var salida = new Dictionary<string, object>();
