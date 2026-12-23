@@ -36560,6 +36560,7 @@ MonoBehaviour:
   tc4: {fileID: 0}
   panelLoading: {fileID: 0}
   casoConfigs: []
+  catalogoAudios: {fileID: 11400000, guid: 085a0428d2754c01af09f1243f360d20, type: 2}
 --- !u!4 &1254019940
 Transform:
   m_ObjectHideFlags: 0

@@ -24,7 +24,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 RESPALDO = RAIZ / "Assets" / "StreamingAssets" / "Respaldo"
-RECURSOS = RAIZ / "Assets" / "Resources"
+RECURSOS = RAIZ / "Assets" / "Audio"  # enlazados en CatalogoAudios (#70)
 FASES = ("Inicial", "Desarrollo", "Final")
 CASOS = (1, 4)
 
@@ -140,12 +140,12 @@ def convertir_pregunta(p, lugar, errores, avisos):
 
 
 def revisar_audio(src, lugar, avisos):
-    """El juego hace Resources.Load(src sin .mp3/.wav): tiene que existir en Assets/Resources."""
+    """El juego busca el audio por su srcAudio en CatalogoAudios: el archivo tiene que estar en Assets/Audio."""
     if not src:
         return
     base = re.sub(r"\.(mp3|wav)", "", src)
     if not any((RECURSOS / f"{base}{ext}").is_file() for ext in (".mp3", ".wav", ".ogg")):
-        avisos.append(f"{lugar}: no existe el audio '{src}' en Assets/Resources")
+        avisos.append(f"{lugar}: no existe el audio '{src}' en Assets/Audio")
 
 
 def subir(db, caso, dialogos, preguntas):
