@@ -8,8 +8,9 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Cámara en tercera persona con Cinemachine 3 que orbita con el mouse (#31 · B08).
-/// Va en la cámara hija del jugador y arma sola el equipo de Cinemachine al iniciar: no hay que
-/// montar nada en la escena. Todo se ajusta en el Inspector de este componente.
+/// Va en la cámara hija del jugador ("Main Camera (1)"), junto al CinemachineBrain. La cámara virtual
+/// "CM CamaraJugador" está guardada en SampleScene; distancia, límites y sensibilidad se ajustan en
+/// el Inspector de este componente y se aplican a ella al iniciar.
 ///
 /// - Cuando el jugador se desactiva (entrevista, cinemáticas) la cámara se apaga con él y siguen
 ///   mandando las cámaras de la Cámara de Gesell.
@@ -21,6 +22,8 @@ public class CamaraJugador : MonoBehaviour
 {
     [Tooltip("Punto del jugador que la cámara sigue y mira (cabeza/cuello).")]
     [SerializeField] private Transform pivote;
+    [Tooltip("Cámara de Cinemachine guardada en la escena (\"CM CamaraJugador\"). Si falta, se crea al iniciar.")]
+    [SerializeField] private CinemachineCamera camaraVirtual;
 
     [Header("Órbita")]
     [SerializeField, Range(0.8f, 5f)] private float distancia = 1.8f;
@@ -90,7 +93,17 @@ public class CamaraJugador : MonoBehaviour
         }
         multiplicador = PlayerPrefs.GetFloat(PREF_SENSIBILIDAD, 1f);
         cuerpo = jugador.GetComponentsInChildren<Renderer>(true);
-        CrearCamaraVirtual();
+        if (GetComponent<CinemachineBrain>() == null) gameObject.AddComponent<CinemachineBrain>();
+
+        if (camaraVirtual != null && camaraVirtual.TryGetComponent(out orbital))
+        {
+            vcam = camaraVirtual; // la que está guardada en la escena
+            orbital.Radius = distancia;
+            orbital.VerticalAxis.Range = limitesVerticales;
+            orbital.VerticalAxis.Value = Mathf.Clamp(inclinacionInicial, limitesVerticales.x, limitesVerticales.y);
+        }
+        else
+            CrearCamaraVirtual();
     }
 
     private void OnEnable()
@@ -109,13 +122,15 @@ public class CamaraJugador : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (vcam != null) Destroy(vcam.gameObject);
+        // Solo se destruye la que se creó por código; la de la escena se queda.
+        if (vcam != null && vcam != camaraVirtual) Destroy(vcam.gameObject);
     }
 
+    /// <summary>Respaldo si la escena no tiene la cámara virtual guardada.</summary>
     private void CrearCamaraVirtual()
     {
         Camera camara = GetComponent<Camera>();
-        if (GetComponent<CinemachineBrain>() == null) gameObject.AddComponent<CinemachineBrain>();
+        Debug.LogWarning("[CamaraJugador] Falta 'camaraVirtual' en la escena: se crea por código.", this);
 
         // Fuera del jugador: si fuera su hija, el giro del personaje arrastraría la órbita.
         var go = new GameObject("CM CamaraJugador");

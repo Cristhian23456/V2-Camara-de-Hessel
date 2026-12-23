@@ -241,7 +241,14 @@ Para probar las rúbricas sin jugar, usa **Tools ▸ Datos ▸ Probar rúbricas*
 - Commits con el número del issue: `fix(#13): lip-sync solo en el avatar que habla`.
 - Cada rama entra por **Pull Request** con revisión del otro integrante. El PR usa `Closes #N` para cerrar el issue al fusionar, o `Refs #N` si el issue sigue abierto.
 - Antes de fusionar: abrir el proyecto en Unity, comprobar que no hay errores en la consola y probar el flujo afectado.
-- Escenas y prefabs: no los editen dos personas a la vez, porque el YAML de Unity se fusiona mal.
+- Escenas y prefabs: evitar que dos personas editen la misma escena a la vez. Para fusionar los cambios de Unity, cada integrante configura **UnityYAMLMerge** una vez:
+
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File herramientas/git/configurar-unityyamlmerge.ps1
+  ```
+
+  Si Unity no está en la carpeta de Unity Hub, se agrega `-RutaUnity "D:\ruta\6000.3.18f1"`. El script apunta al `UnityYAMLMerge.exe` de la instalación (junto a su `mergespecfile.txt`) y deja un conflicto pendiente para `git mergetool --tool=unityyamlmerge`.
+- Los commits no llevan líneas de coautoría automáticas.
 - No subir secretos. `WebServiceConfig.json` y `FirebaseConfig.json` están en `.gitignore`.
 
 ## 10. Problemas conocidos
