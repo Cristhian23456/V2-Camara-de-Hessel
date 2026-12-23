@@ -2,7 +2,9 @@ rules_version = '2';
 
 // Reglas de la base temporal del simulador (#44 · B21).
 // - Casos: el juego solo lee. El contenido se sube con importar_casos.py (clave de servicio),
-//   que no pasa por estas reglas.
+//   que no pasa por estas reglas, o desde el editor web (E3 · #67) con una cuenta de docente:
+//   solo pueden escribir las cuentas que tengan un documento docentes/{uid}, que crea el
+//   administrador en la consola. Las sesiones anónimas del juego nunca son docentes.
 // - Intentos: el juego solo crea los suyos. No puede listarlos, cambiarlos ni borrarlos:
 //   tienen nombre y cédula del estudiante. El docente los consulta en la consola de Firebase.
 service cloud.firestore {
@@ -12,14 +14,28 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function esDocente() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/docentes/$(request.auth.uid));
+    }
+
+    // Lista de docentes autorizados. Cada uno solo puede comprobar si está en la lista;
+    // nadie la modifica desde una app (se edita en la consola de Firebase).
+    match /docentes/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+
     match /casos/{caso} {
       allow read: if conSesion();
+      allow write: if esDocente();
 
       match /dialogos/{id} {
         allow read: if conSesion();
+        allow write: if esDocente();
       }
       match /preguntas/{id} {
         allow read: if conSesion();
+        allow write: if esDocente();
       }
     }
 

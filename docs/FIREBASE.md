@@ -34,6 +34,17 @@ Cada respaldo muestra un aviso en pantalla ("Servidor de respaldo" o "Modo sin c
 
 La `apiKey` web viaja dentro del juego y no es un secreto. Lo que protege los datos son las reglas.
 
+## Docentes del editor (E3 · #67)
+
+El editor web (`herramientas/editor-casos/index.html`) guarda los casos directo en Firestore con la cuenta del docente. Solo pueden guardar las cuentas autorizadas:
+
+1. **Authentication → Método de acceso:** activa también **Correo electrónico/contraseña**.
+2. **Authentication → Usuarios → Agregar usuario:** crea la cuenta del docente (su correo de la UTPL y una contraseña) y copia su **UID**.
+3. **Firestore → Datos → Iniciar colección `docentes`:** crea un documento cuyo id sea ese **UID**, con un campo `nombre` (texto). Para quitarle el permiso, borra el documento.
+4. Publica de nuevo las reglas de `herramientas/firebase/firestore.rules`: solo los UID de `docentes` pueden escribir en `casos`; el juego (sesión anónima) sigue solo leyendo.
+
+El editor escribe exactamente los mismos documentos que `importar_casos.py` (`casos/casoN`, `dialogos`, `preguntas` y `paqueteJson`) en un solo lote, y borra los que ya no están en el caso.
+
 ## Subir los casos
 
 1. **Configuración del proyecto → Cuentas de servicio → Generar clave privada.** Guarda el archivo **fuera del repositorio**: da acceso total a la base.
