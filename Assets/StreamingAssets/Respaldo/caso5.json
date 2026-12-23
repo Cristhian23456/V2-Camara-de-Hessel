@@ -127,12 +127,46 @@
     },
     {
       "orden": 2,
-      "contenido": "Buenos días.",
-      "tienePregunta": false,
-      "preguntaId": "",
+      "contenido": "Buenos días, doctor. Gracias por recibirme.",
+      "tienePregunta": true,
+      "preguntaId": "8YLueiNVSGXZ9LBFzS6r",
       "personaje": "Paciente",
       "esImportante": false,
-      "caso": 5
+      "caso": 5,
+      "pregunta": {
+        "calificacion": 1,
+        "id": "8YLueiNVSGXZ9LBFzS6r",
+        "tieneDialogo": false,
+        "personajePregunta": "Terapeuta",
+        "pregunta": "¿En qué lugar debería sentarse el paciente?",
+        "srcAudio": "AudiosPreguntas/Pregunta1",
+        "respuestas": [
+          {
+            "respuesta": "No se sientan",
+            "esCorrecta": false,
+            "retroalimentacion": "Incorrecto, el terapeuta debe invitar a sentarse al paciente para que se sienta cómodo y tener un buen rapport con él.",
+            "srcAudio": "AudioRetroalimentacion/Pregunta1R1"
+          },
+          {
+            "respuesta": "Lejos del terapeuta",
+            "esCorrecta": false,
+            "retroalimentacion": "Incorrecto, el paciente se sentirá incómodo y se cohibirá al responder las preguntas del terapeuta.",
+            "srcAudio": "AudioRetroalimentacion/Pregunta1R2"
+          },
+          {
+            "respuesta": "Frente al terapeuta",
+            "esCorrecta": true,
+            "retroalimentacion": "Correcto, debido a que el terapeuta tendrá mejor contacto visual y accesibilidad al lenguaje no verbal del paciente.",
+            "srcAudio": "AudioRetroalimentacion/Pregunta1R3"
+          },
+          {
+            "respuesta": "A lado del terapeuta",
+            "esCorrecta": false,
+            "retroalimentacion": "Incorrecto, el terapeuta no tendrá buena comunicación y contacto visual con el paciente, lo cual dificultaría la sesión.",
+            "srcAudio": "AudioRetroalimentacion/Pregunta1R4"
+          }
+        ]
+      }
     },
     {
       "orden": 3,
@@ -154,46 +188,12 @@
     },
     {
       "orden": 5,
-      "contenido": "",
-      "tienePregunta": true,
-      "preguntaId": "c5-p1",
+      "contenido": "¿Qué le trae por aquí?",
+      "tienePregunta": false,
+      "preguntaId": "",
       "personaje": "Terapeuta",
       "esImportante": false,
-      "caso": 5,
-      "pregunta": {
-        "calificacion": 1,
-        "id": "c5-p1",
-        "tieneDialogo": false,
-        "personajePregunta": "Terapeuta",
-        "pregunta": "¿Qué es lo más adecuado al iniciar la primera entrevista?",
-        "srcAudio": "",
-        "respuestas": [
-          {
-            "respuesta": "Presentarse y explicar el encuadre de la sesión",
-            "esCorrecta": true,
-            "retroalimentacion": "Correcto: el encuadre da seguridad y define la relación terapéutica.",
-            "srcAudio": ""
-          },
-          {
-            "respuesta": "Preguntar directamente por el diagnóstico",
-            "esCorrecta": false,
-            "retroalimentacion": "Incorrecto: primero se establece el rapport y el encuadre.",
-            "srcAudio": ""
-          },
-          {
-            "respuesta": "Pedir los resultados de exámenes médicos",
-            "esCorrecta": false,
-            "retroalimentacion": "Incorrecto: no es la prioridad al inicio.",
-            "srcAudio": ""
-          },
-          {
-            "respuesta": "Esperar en silencio a que el paciente hable",
-            "esCorrecta": false,
-            "retroalimentacion": "Incorrecto: el terapeuta debe guiar el inicio.",
-            "srcAudio": ""
-          }
-        ]
-      }
+      "caso": 5
     },
     {
       "orden": 6,

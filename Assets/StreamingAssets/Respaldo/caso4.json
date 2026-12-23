@@ -1,5 +1,5 @@
 {
-  "_nota": "Caso 4 (Paola, 33 años). Guion real transcrito de las grabaciones de juego del 18/05/2026 (B22, #45). La pregunta va dentro del diálogo después del cual aparece, igual que en Firestore. Los textos con PENDIENTE son retroalimentaciones de respuestas incorrectas que no salen en los videos: escúchalas en AudioRetroalimentacion o pídelas al docente. 'calificacion' = 1 provisional (la nota la define la rúbrica de B11). No cambies el orden: DialogosManager dispara eventos por posición (consentimiento tras el 7.º diálogo de Inicial, aviso de atención tras el 28.º, test de Beck tras el 9.º de Desarrollo). | Paquete de caso (E1 · #63): el bloque 'caso' reúne todo lo que el juego hoy tiene escrito por caso en el código y en la escena. Esquema en docs/casos/PAQUETE_CASO.md; validar con herramientas/casos/validar_paquetes.py.",
+  "_nota": "Caso 4 (Paola, 33 años). Guion real transcrito de las grabaciones de juego del 18/05/2026 (B22, #45). La pregunta va dentro del diálogo después del cual aparece, igual que en Firestore. Las retroalimentaciones están transcritas de sus audios (Assets/Audio/AudioRetroalimentacion): llanto = Pregunta5, información faltante = Pregunta6, diagnóstico = Pregunta7. 'calificacion' = 1 provisional (la nota la define la rúbrica de B11). No cambies el orden: DialogosManager dispara eventos por posición (consentimiento tras el 7.º diálogo de Inicial, aviso de atención tras el 28.º, test de Beck tras el 9.º de Desarrollo). | Paquete de caso (E1 · #63): el bloque 'caso' reúne todo lo que el juego hoy tiene escrito por caso en el código y en la escena. Esquema en docs/casos/PAQUETE_CASO.md; validar con herramientas/casos/validar_paquetes.py.",
   "caso": {
     "version": 1,
     "id": 4,
@@ -147,13 +147,13 @@
           {
             "respuesta": "No se sientan",
             "esCorrecta": false,
-            "retroalimentacion": "(PENDIENTE: no se vio en el video, pedir al docente)",
+            "retroalimentacion": "Incorrecto, el terapeuta debe invitar a sentarse al paciente para que se sienta cómodo y tener un buen rapport con él.",
             "srcAudio": "AudioRetroalimentacion/Pregunta1R1"
           },
           {
             "respuesta": "Lejos del terapeuta",
             "esCorrecta": false,
-            "retroalimentacion": "(PENDIENTE: no se vio en el video, pedir al docente)",
+            "retroalimentacion": "Incorrecto, el paciente se sentirá incómodo y se cohibirá al responder las preguntas del terapeuta.",
             "srcAudio": "AudioRetroalimentacion/Pregunta1R2"
           },
           {
@@ -165,7 +165,7 @@
           {
             "respuesta": "A lado del terapeuta",
             "esCorrecta": false,
-            "retroalimentacion": "Incorrecto, el paciente se sentirá incómodo y se cohíba al responder las preguntas del terapeuta.",
+            "retroalimentacion": "Incorrecto, el terapeuta no tendrá buena comunicación y contacto visual con el paciente, lo cual dificultaría la sesión.",
             "srcAudio": "AudioRetroalimentacion/Pregunta1R4"
           }
         ]
@@ -199,25 +199,25 @@
           {
             "respuesta": "Pasar directamente a las preguntas",
             "esCorrecta": false,
-            "retroalimentacion": "(PENDIENTE: no se vio en el video, pedir al docente)",
+            "retroalimentacion": "Incorrecto, antes de iniciar con las preguntas al paciente se le debe dar a conocer aspectos como la confidencialidad y establecer la confianza del paciente.",
             "srcAudio": "AudioRetroalimentacion/Pregunta2R1"
           },
           {
             "respuesta": "Agendar la próxima sesión",
             "esCorrecta": false,
-            "retroalimentacion": "(PENDIENTE: no se vio en el video, pedir al docente)",
+            "retroalimentacion": "Incorrecto, esto se debe realizar al final de la sesión, una vez que se conozca el motivo de consulta del paciente y la información general de su caso.",
             "srcAudio": "AudioRetroalimentacion/Pregunta2R2"
           },
           {
             "respuesta": "Responder dudas que tenga el paciente",
             "esCorrecta": false,
-            "retroalimentacion": "(PENDIENTE: no se vio en el video, pedir al docente)",
+            "retroalimentacion": "Incorrecto, aún no se han dado a conocer indicaciones al paciente, por lo cual no hay dudas que responder; antes de ello se debe comentar sobre la confidencialidad.",
             "srcAudio": "AudioRetroalimentacion/Pregunta2R3"
           },
           {
             "respuesta": "Dar a conocer aspectos relacionados a la confidencialidad",
             "esCorrecta": true,
-            "retroalimentacion": "Correcto, en este espacio el psicólogo debe hacer énfasis en las garantías para que la información del paciente sea protegida y brindar seguridad sobre los datos personales preservando intacto el secreto profesional.",
+            "retroalimentacion": "Correcto, en este espacio el psicólogo debe hacer énfasis en las garantías para que la información del paciente sea protegida y brindar seguridad sobre los datos personales, preservando intacto el secreto profesional.",
             "srcAudio": "AudioRetroalimentacion/Pregunta2R4"
           }
         ]
@@ -462,31 +462,31 @@
         "tieneDialogo": false,
         "personajePregunta": "Fernando (Terapeuta)",
         "pregunta": "¿Qué se debe realizar en un caso como este?",
-        "srcAudio": "AudiosPreguntas/Pregunta3",
+        "srcAudio": "AudiosPreguntas/Pregunta5",
         "respuestas": [
           {
             "respuesta": "Ofrecerle un pañuelo y esperar a la paciente hasta que deje de llorar",
             "esCorrecta": false,
-            "retroalimentacion": "Incorrecto, se debe dar el espacio correspondiente a la paciente para que se desahogue, sin embargo, se podría complementar con palabras que hagan tranquilizar a la paciente mostrándole empatía.",
-            "srcAudio": "AudioRetroalimentacion/Pregunta3R1"
+            "retroalimentacion": "Incorrecto, se debe dar el espacio correspondiente a la paciente para que se desahogue; sin embargo, se podría complementar con palabras que tranquilicen a la paciente, mostrándole empatía.",
+            "srcAudio": "AudioRetroalimentacion/Pregunta5R2"
           },
           {
             "respuesta": "Decirle que deje de llorar",
             "esCorrecta": false,
-            "retroalimentacion": "(PENDIENTE: no se vio en el video, pedir al docente)",
-            "srcAudio": "AudioRetroalimentacion/Pregunta3R2"
+            "retroalimentacion": "Incorrecto, provocaríamos un rechazo por parte de la paciente al no demostrar empatía con lo que siente.",
+            "srcAudio": "AudioRetroalimentacion/Pregunta5R4"
           },
           {
             "respuesta": "Dar contención emocional a la paciente ",
             "esCorrecta": true,
             "retroalimentacion": "Correcto, por medio de esta técnica mostramos empatía hacia los sentimientos de la persona, validando sus emociones y ofreciendo apoyo práctico.",
-            "srcAudio": "AudioRetroalimentacion/Pregunta3R3"
+            "srcAudio": "AudioRetroalimentacion/Pregunta5R1"
           },
           {
             "respuesta": "No hacer nada y dejar que llore",
             "esCorrecta": false,
-            "retroalimentacion": "(PENDIENTE: no se vio en el video, pedir al docente)",
-            "srcAudio": "AudioRetroalimentacion/Pregunta3R4"
+            "retroalimentacion": "Incorrecto, se debe dar el espacio correspondiente a la paciente para que se desahogue; sin embargo, se podría complementar con palabras que tranquilicen a la paciente, mostrándole empatía.",
+            "srcAudio": "AudioRetroalimentacion/Pregunta5R3"
           }
         ]
       }
@@ -568,25 +568,25 @@
         "tieneDialogo": false,
         "personajePregunta": "Fernando (Terapeuta)",
         "pregunta": "¿Qué información relevante le faltó recabar al terapeuta?",
-        "srcAudio": "AudiosPreguntas/Pregunta4",
+        "srcAudio": "AudiosPreguntas/Pregunta6",
         "respuestas": [
           {
             "respuesta": "Antecedentes no patológicos, Antecedentes judiciales, Antecedentes biológicos",
             "esCorrecta": false,
-            "retroalimentacion": "(PENDIENTE: no se vio en el video, pedir al docente)",
-            "srcAudio": "AudioRetroalimentacion/Pregunta4R1"
+            "retroalimentacion": "Incorrecto, este tipo de información no es relevante para la historia clínica psicológica del paciente.",
+            "srcAudio": "AudioRetroalimentacion/Pregunta6R2"
           },
           {
             "respuesta": "Situación Socioeconómica, Información relacionada al lugar donde vive, Antecedentes de su entorno social",
             "esCorrecta": false,
-            "retroalimentacion": "(PENDIENTE: no se vio en el video, pedir al docente)",
-            "srcAudio": "AudioRetroalimentacion/Pregunta4R2"
+            "retroalimentacion": "Incorrecto, estos datos no son relevantes para la historia clínica psicológica del paciente.",
+            "srcAudio": "AudioRetroalimentacion/Pregunta6R3"
           },
           {
             "respuesta": "Exámenes neurofisiológicos, Antecedentes familiares, Historial prenatal.",
             "esCorrecta": true,
             "retroalimentacion": "Correcto, mediante esta información proporcionada por el paciente se podría descartar lesiones durante el embarazo de la madre o daños físicos como lesiones cerebrales. Además, se podría descartar el padecimiento de algún trastorno psicológico en su familia.",
-            "srcAudio": "AudioRetroalimentacion/Pregunta4R3"
+            "srcAudio": "AudioRetroalimentacion/Pregunta6R1"
           }
         ]
       }
@@ -776,19 +776,19 @@
           {
             "respuesta": "Depresión moderada",
             "esCorrecta": false,
-            "retroalimentacion": "(PENDIENTE: no se vio en el video, pedir al docente)",
+            "retroalimentacion": "Incorrecto. Se identificaron 8 de 9 criterios diagnósticos establecidos en el Manual Diagnóstico DSM-5-TR. Adicionalmente, en el Inventario de Depresión de Beck obtuvo una puntuación de 32, lo cual no respalda completamente el diagnóstico mencionado.",
             "srcAudio": "AudioRetroalimentacion/Pregunta7R1"
           },
           {
             "respuesta": "Depresión grave.",
             "esCorrecta": true,
-            "retroalimentacion": "Correcto. Se identificaron solo 8 de 9 criterios diagnósticos establecidos en el Manual Diagnóstico DSM-V-TR. Adicionalmente, en el Inventario de Depresión de Beck, obtuvo una puntuación de 32, respaldando el diagnóstico mencionado.",
+            "retroalimentacion": "Correcto. Se identificaron 8 de 9 criterios diagnósticos establecidos en el Manual Diagnóstico DSM-5-TR. Adicionalmente, en el Inventario de Depresión de Beck obtuvo una puntuación de 32, respaldando el diagnóstico mencionado.",
             "srcAudio": "AudioRetroalimentacion/Pregunta7R2"
           },
           {
             "respuesta": "Depresión leve",
             "esCorrecta": false,
-            "retroalimentacion": "(PENDIENTE: no se vio en el video, pedir al docente)",
+            "retroalimentacion": "Incorrecto. Se identificaron 8 de 9 criterios diagnósticos establecidos en el Manual Diagnóstico DSM-5-TR. Adicionalmente, en el Inventario de Depresión de Beck obtuvo una puntuación de 32, lo cual no respalda completamente el diagnóstico mencionado.",
             "srcAudio": "AudioRetroalimentacion/Pregunta7R3"
           }
         ]

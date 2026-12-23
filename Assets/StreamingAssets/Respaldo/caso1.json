@@ -127,11 +127,45 @@
     {
       "orden": 2,
       "contenido": "Buenos días, doctor. Gracias por recibirme.",
-      "tienePregunta": false,
-      "preguntaId": "",
+      "tienePregunta": true,
+      "preguntaId": "8YLueiNVSGXZ9LBFzS6r",
       "personaje": "Paciente",
       "esImportante": false,
-      "caso": 1
+      "caso": 1,
+      "pregunta": {
+        "calificacion": 1,
+        "id": "8YLueiNVSGXZ9LBFzS6r",
+        "tieneDialogo": false,
+        "personajePregunta": "Terapeuta",
+        "pregunta": "¿En qué lugar debería sentarse el paciente?",
+        "srcAudio": "AudiosPreguntas/Pregunta1",
+        "respuestas": [
+          {
+            "respuesta": "No se sientan",
+            "esCorrecta": false,
+            "retroalimentacion": "Incorrecto, el terapeuta debe invitar a sentarse al paciente para que se sienta cómodo y tener un buen rapport con él.",
+            "srcAudio": "AudioRetroalimentacion/Pregunta1R1"
+          },
+          {
+            "respuesta": "Lejos del terapeuta",
+            "esCorrecta": false,
+            "retroalimentacion": "Incorrecto, el paciente se sentirá incómodo y se cohibirá al responder las preguntas del terapeuta.",
+            "srcAudio": "AudioRetroalimentacion/Pregunta1R2"
+          },
+          {
+            "respuesta": "Frente al terapeuta",
+            "esCorrecta": true,
+            "retroalimentacion": "Correcto, debido a que el terapeuta tendrá mejor contacto visual y accesibilidad al lenguaje no verbal del paciente.",
+            "srcAudio": "AudioRetroalimentacion/Pregunta1R3"
+          },
+          {
+            "respuesta": "A lado del terapeuta",
+            "esCorrecta": false,
+            "retroalimentacion": "Incorrecto, el terapeuta no tendrá buena comunicación y contacto visual con el paciente, lo cual dificultaría la sesión.",
+            "srcAudio": "AudioRetroalimentacion/Pregunta1R4"
+          }
+        ]
+      }
     },
     {
       "orden": 3,
@@ -146,41 +180,41 @@
       "orden": 4,
       "contenido": "",
       "tienePregunta": true,
-      "preguntaId": "prueba-c1-p1",
+      "preguntaId": "c1-p2",
       "personaje": "Terapeuta",
       "esImportante": false,
       "caso": 1,
       "pregunta": {
         "calificacion": 1,
-        "id": "prueba-c1-p1",
+        "id": "c1-p2",
         "tieneDialogo": false,
         "personajePregunta": "Terapeuta",
-        "pregunta": "¿Qué es lo más adecuado al iniciar la primera entrevista?",
-        "srcAudio": "",
+        "pregunta": "Antes de continuar con la entrevista, ¿Qué debe realizar el terapeuta?",
+        "srcAudio": "AudiosPreguntas/Pregunta2",
         "respuestas": [
           {
-            "respuesta": "Presentarse y explicar el encuadre de la sesión",
+            "respuesta": "Pasar directamente a las preguntas",
+            "esCorrecta": false,
+            "retroalimentacion": "Incorrecto, antes de iniciar con las preguntas al paciente se le debe dar a conocer aspectos como la confidencialidad y establecer la confianza del paciente.",
+            "srcAudio": "AudioRetroalimentacion/Pregunta2R1"
+          },
+          {
+            "respuesta": "Agendar la próxima sesión",
+            "esCorrecta": false,
+            "retroalimentacion": "Incorrecto, esto se debe realizar al final de la sesión, una vez que se conozca el motivo de consulta del paciente y la información general de su caso.",
+            "srcAudio": "AudioRetroalimentacion/Pregunta2R2"
+          },
+          {
+            "respuesta": "Responder dudas que tenga el paciente",
+            "esCorrecta": false,
+            "retroalimentacion": "Incorrecto, aún no se han dado a conocer indicaciones al paciente, por lo cual no hay dudas que responder; antes de ello se debe comentar sobre la confidencialidad.",
+            "srcAudio": "AudioRetroalimentacion/Pregunta2R3"
+          },
+          {
+            "respuesta": "Dar a conocer aspectos relacionados a la confidencialidad",
             "esCorrecta": true,
-            "retroalimentacion": "Correcto: el encuadre da seguridad y define la relación terapéutica.",
-            "srcAudio": ""
-          },
-          {
-            "respuesta": "Preguntar directamente por el diagnóstico",
-            "esCorrecta": false,
-            "retroalimentacion": "Incorrecto: primero se establece el rapport y el encuadre.",
-            "srcAudio": ""
-          },
-          {
-            "respuesta": "Pedir los resultados de exámenes médicos",
-            "esCorrecta": false,
-            "retroalimentacion": "Incorrecto: no es la prioridad al inicio.",
-            "srcAudio": ""
-          },
-          {
-            "respuesta": "Esperar en silencio a que el paciente hable",
-            "esCorrecta": false,
-            "retroalimentacion": "Incorrecto: el terapeuta debe guiar el inicio.",
-            "srcAudio": ""
+            "retroalimentacion": "Correcto, en este espacio el psicólogo debe hacer énfasis en las garantías para que la información del paciente sea protegida y brindar seguridad sobre los datos personales, preservando intacto el secreto profesional.",
+            "srcAudio": "AudioRetroalimentacion/Pregunta2R4"
           }
         ]
       }
@@ -241,46 +275,12 @@
     },
     {
       "orden": 11,
-      "contenido": "",
-      "tienePregunta": true,
-      "preguntaId": "prueba-c1-p2",
+      "contenido": "Cuénteme un poco más sobre cómo empezó todo.",
+      "tienePregunta": false,
+      "preguntaId": "",
       "personaje": "Terapeuta",
       "esImportante": false,
-      "caso": 1,
-      "pregunta": {
-        "calificacion": 1,
-        "id": "prueba-c1-p2",
-        "tieneDialogo": false,
-        "personajePregunta": "Terapeuta",
-        "pregunta": "¿Qué técnica conviene usar para explorar el inicio de los síntomas?",
-        "srcAudio": "",
-        "respuestas": [
-          {
-            "respuesta": "Preguntas abiertas",
-            "esCorrecta": true,
-            "retroalimentacion": "Correcto: las preguntas abiertas permiten que el paciente se explaye.",
-            "srcAudio": ""
-          },
-          {
-            "respuesta": "Preguntas de sí o no",
-            "esCorrecta": false,
-            "retroalimentacion": "Incorrecto: limitan la información.",
-            "srcAudio": ""
-          },
-          {
-            "respuesta": "Interpretaciones tempranas",
-            "esCorrecta": false,
-            "retroalimentacion": "Incorrecto: es prematuro interpretar.",
-            "srcAudio": ""
-          },
-          {
-            "respuesta": "Cambiar de tema",
-            "esCorrecta": false,
-            "retroalimentacion": "Incorrecto: se pierde información relevante.",
-            "srcAudio": ""
-          }
-        ]
-      }
+      "caso": 1
     },
     {
       "orden": 12,
@@ -366,11 +366,39 @@
     {
       "orden": 21,
       "contenido": "Gracias por compartirlo. Hagamos una pausa breve y luego continuamos.",
-      "tienePregunta": false,
-      "preguntaId": "",
+      "tienePregunta": true,
+      "preguntaId": "c1-p3",
       "personaje": "Terapeuta",
       "esImportante": false,
-      "caso": 1
+      "caso": 1,
+      "pregunta": {
+        "calificacion": 1,
+        "id": "c1-p3",
+        "tieneDialogo": false,
+        "personajePregunta": "Terapeuta",
+        "pregunta": "En esta primera fase de la entrevista, desde tu punto de vista, ¿qué información relevante le falta recabar al terapeuta?",
+        "respuestas": [
+          {
+            "respuesta": "Antecedentes no patológicos, Antecedentes judiciales, Antecedentes biológicos",
+            "esCorrecta": false,
+            "srcAudio": "AudioRetroalimentacion/Pregunta3R2",
+            "retroalimentacion": "Incorrecto, este tipo de información no es relevante para la historia clínica psicológica del paciente."
+          },
+          {
+            "respuesta": "Situación Socioeconómica, Información relacionada al lugar donde vive, Antecedentes de su entorno social",
+            "esCorrecta": false,
+            "srcAudio": "AudioRetroalimentacion/Pregunta3R3",
+            "retroalimentacion": "Incorrecto, estos datos no son relevantes para la historia clínica psicológica del paciente."
+          },
+          {
+            "respuesta": "Exámenes neurofisiológicos, Antecedentes familiares, Historial prenatal.",
+            "esCorrecta": true,
+            "srcAudio": "AudioRetroalimentacion/Pregunta3R1",
+            "retroalimentacion": "Correcto, mediante esta información proporcionada por el paciente se podría descartar lesiones durante el embarazo de la madre o daños físicos como lesiones cerebrales. Además, se podría descartar el padecimiento de algún trastorno psicológico en su familia."
+          }
+        ],
+        "srcAudio": "AudiosPreguntas/Pregunta3"
+      }
     }
   ],
   "Desarrollo": [
@@ -412,46 +440,12 @@
     },
     {
       "orden": 5,
-      "contenido": "",
-      "tienePregunta": true,
-      "preguntaId": "prueba-c1-p3",
+      "contenido": "Entiendo. Revisemos ahora otros aspectos de su día a día.",
+      "tienePregunta": false,
+      "preguntaId": "",
       "personaje": "Terapeuta",
       "esImportante": false,
-      "caso": 1,
-      "pregunta": {
-        "calificacion": 1,
-        "id": "prueba-c1-p3",
-        "tieneDialogo": false,
-        "personajePregunta": "Terapeuta",
-        "pregunta": "¿Qué instrumento es adecuado para medir la severidad de la depresión?",
-        "srcAudio": "",
-        "respuestas": [
-          {
-            "respuesta": "Inventario de Depresión de Beck",
-            "esCorrecta": true,
-            "retroalimentacion": "Correcto: el BDI-II mide la severidad de los síntomas depresivos.",
-            "srcAudio": ""
-          },
-          {
-            "respuesta": "Test de Rorschach",
-            "esCorrecta": false,
-            "retroalimentacion": "Incorrecto: es una prueba proyectiva de personalidad.",
-            "srcAudio": ""
-          },
-          {
-            "respuesta": "Escala de inteligencia de Wechsler",
-            "esCorrecta": false,
-            "retroalimentacion": "Incorrecto: evalúa capacidad intelectual.",
-            "srcAudio": ""
-          },
-          {
-            "respuesta": "Test de Bender",
-            "esCorrecta": false,
-            "retroalimentacion": "Incorrecto: evalúa maduración visomotora.",
-            "srcAudio": ""
-          }
-        ]
-      }
+      "caso": 1
     },
     {
       "orden": 6,
