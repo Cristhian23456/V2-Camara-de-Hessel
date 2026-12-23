@@ -47,6 +47,6 @@ MonoBehaviour:
     peso: 0
     retroAlta: "Integraste la ficha DSM y el Inventario de Beck para llegar al diagnóstico presuntivo correcto."
     retroMedia: "Revisa cómo se combinan los criterios del DSM y el puntaje de Beck para el diagnóstico."
-    retroBaja: "El diagnóstico presuntivo debe apoyarse en los criterios DSM cumplidos y en el puntaje de Beck (32 = grave)."
+    retroBaja: "El diagnóstico presuntivo debe apoyarse en los criterios DSM cumplidos y en el puntaje de Beck (33 = grave)."
   mensajeAprobado: "Aprobaste el caso. Revisa el desglose para ver en qué puedes mejorar."
   mensajeReprobado: "Aún no alcanzas la nota mínima. Revisa la retroalimentación de cada criterio y vuelve a intentarlo."

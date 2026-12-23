@@ -21,7 +21,7 @@ El juego todavía **no lee** el bloque `caso`: `JsonUtility` ignora los campos q
 | Ficha DSM: número de criterios correctos | escena, `FichaDiagnostico.listResultados` = [3, 8] | `caso.fichaDSM.criteriosCorrectos` |
 | Ficha DSM: qué criterios se cumplen (A1–A9) | escena, `FichaDiagnostico.listRespuestaC1` y `C4`; código `:175-188`, `:314` | `caso.fichaDSM.respuestas` |
 | Ficha DSM: retroalimentación de cada criterio | escena, `VistaFicha.FichaC1` y `FichaC4`; código `VistaFicha.cs:85` | `caso.fichaDSM.retroalimentacion` |
-| Beck: puntaje correcto | escena, `BeckInventory.listResultados[nroCaso-1]` = 11 o 32 | `caso.beck.puntajeCorrecto` |
+| Beck: puntaje correcto | escena, `BeckInventory.listResultados[nroCaso-1]` = 11 o 33 | `caso.beck.puntajeCorrecto` |
 | Beck: categoría correcta | `FinalizarCaso.cs:111` (índice 0 o 3) | `caso.beck.categoriaCorrecta` |
 | Beck: cuestionario que se muestra | `BeckInventory.cs:210-230` (`uiCuestionarioBeck[nroCaso-1]`) | `caso.beck.cuestionario` |
 | Escenario del psicólogo trabajando | `FichaDiagnostico.cs:259-283`, `BeckInventory.cs:181-215` | E2: un objeto por caso, nombrado en `caso.escena` |
@@ -62,7 +62,7 @@ Los textos comunes a todos los casos (indicaciones de las sesiones 2 y 3, notas 
       "respuestas": [true, true, true, true, false, true, true, true, true],   // A1–A9
       "retroalimentacion": ["…", "… 9 textos"]
     },
-    "beck": { "puntajeCorrecto": 32, "categoriaCorrecta": 3, "cuestionario": "uiCuestionarioBeck[3]" },
+    "beck": { "puntajeCorrecto": 33, "categoriaCorrecta": 3, "cuestionario": "uiCuestionarioBeck[3]" },
     "rubrica": "Resources/Rubricas/RubricaCaso4.asset",
     "comun": { "introGeneral", "indicacionesSesion2", "indicacionesSesion3", "notaFichaDSM", "notaBeck",
                "textoCategoriaBeck", "categoriasBeck": [{ "categoria": "Mínima", "desde": 0, "hasta": 13 }, …] }

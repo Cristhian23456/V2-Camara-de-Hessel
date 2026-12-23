@@ -200,7 +200,7 @@ Estos textos no van en `Inicial/Desarrollo/Final`, porque el juego los muestra e
 
 **Fichas y resultados:**
 - Criterios DSM-5-TR: 8 de 9 se marcan "Sí". En el video se ven el 2, 3 y 4 como "Sí" y el 5 como "No".
-- Beck (BDI-2): 32 puntos.
+- Beck (BDI-2): 32 puntos según el guion original, pero las respuestas marcadas en el cuestionario de la escena suman **33** (2+2+2+1+3+0+2+2+1+2+1+1+1+1+1+2+1+2+2+1+3). El juego usa 33; la categoría no cambia (Grave, 29–63).
 - Categorías: Mínimo 0–13, Leve 14–19, Moderado 20–28, Grave 29–63.
 - Puntajes de la partida grabada: 232 en la fase inicial, 49 en desarrollo y 59 en la evaluación final.
 

@@ -130,7 +130,7 @@ public class BeckInventory : MonoBehaviour
         if (puntajeCorrecto <= 0)
         {
             int i = CasoEnJuego.IndiceCuestionarioBeck;
-            puntajeCorrecto = listResultados != null && i < listResultados.Length ? listResultados[i] : 32;
+            puntajeCorrecto = listResultados != null && i < listResultados.Length ? listResultados[i] : 33;
             Debug.LogWarning($"[BeckInventory] El paquete del caso {CasoEnJuego.Id} no trae beck.puntajeCorrecto: se usa {puntajeCorrecto}.");
         }
 

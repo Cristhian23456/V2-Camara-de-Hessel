@@ -47,7 +47,7 @@ Lista de pruebas para jugar cada caso de principio a fin. Se repite antes de cad
 | 17 | Respuesta incorrecta: retroalimentación, resta puntos y deja reintentar | ⚠️ ver nota 1 | ⚠️ ver nota 1 |
 | 18 | Ficha DSM: criterios (3 en el caso 1, 8 en el caso 4) y retroalimentación de cada criterio | ✅ 3 criterios | ✅ 8 criterios |
 | 19 | Sesión 2: el paciente se sienta y se aplica el Inventario de Beck tras el 9.º diálogo | ✅ | ✅ |
-| 20 | Beck: puntaje correcto (11 en el caso 1, 32 en el caso 4) | ✅ 11 | ✅ 32 |
+| 20 | Beck: puntaje correcto (11 en el caso 1, 33 en el caso 4) | ✅ 11 | ✅ 33 (antes 32, ver tabla 6) |
 | 21 | Categoría de depresión correcta (Mínima / Grave) | ✅ Mínima | ✅ Grave |
 | 22 | Sesión 3 y diagnóstico presuntivo | ⚠️ sin pregunta de diagnóstico (B22) | ✅ «Depresión grave.» |
 | 23 | Pantalla de resultado: nota, aprobado/no aprobado y desglose por criterio | ✅ 7,92 / 10 con 5 criterios | ✅ 9,64 / 10 (con el error 1, ver tabla 6) |
@@ -78,6 +78,7 @@ Lista de pruebas para jugar cada caso de principio a fin. Se repite antes de cad
 | --- | --- | --- | --- | --- |
 | #59 | 23, 27 | 1 y 4 | Tras fallar una pregunta de la sesión 1, la pregunta siguiente no sumaba a los puntos posibles ni al avance (caso 4: sesión 1 con 3 de 4 puntos posibles, avance 87 %, nota inflada) | ✅ corregido en esta rama (`DialogosManager.ActivarBotones` cuenta por pregunta) |
 | — | consola | 1 y 4 | Sin `FirebaseConfig.json` y con la API caída salen 4 errores al empezar (Firebase y API ×3). Es el aviso esperado de B18; el juego sigue con los datos locales | ℹ️ desaparece con el Firebase institucional (B23) |
+| — | 20 | 4 | Las respuestas marcadas en el cuestionario de Beck de Paola suman **33**, pero el juego esperaba 32 (el valor del guion original) y daba error al escribir la suma correcta | ✅ corregido: `beck.puntajeCorrecto` = 33 y retroalimentaciones del diagnóstico. Los audios `Pregunta7R1` y `R2` todavía dicen «32» |
 | #45 | 22 | 1 | El caso 1 no tiene pregunta de diagnóstico: hay audio (`Pregunta4`) pero faltan sus opciones | ⏳ depende del guion (B22) |
 
 **Nota 2 (prueba 26).** El intento parcial se califica solo con lo que se alcanzó a responder: en la prueba quedó con 10 / 10 y «aprobado» en `intentos.csv` aunque faltaba la sesión 3. La columna `estado = parcial` lo distingue; conviene que el docente filtre por esa columna o que la nota de un parcial no cuente como aprobada.
