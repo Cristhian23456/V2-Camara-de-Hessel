@@ -6,7 +6,7 @@ using UnityEngine;
 /// rayo a la cintura), se desliza por las esquinas y atraviesa los triggers (pilar, entradas,
 /// avisos) en lugar de frenarse contra ellos. El root motion del Animator se ignora para que la
 /// animación nunca empuje al personaje a través de una pared.
-/// Controles: W/S avanzar/retroceder, A/D girar.
+/// Controles: W/S avanzar/retroceder, A/D girar, Shift correr.
 /// </summary>
 [RequireComponent(typeof(CharacterController))]
 public class PlayerController : MonoBehaviour
@@ -17,6 +17,11 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private bool enabledMobileInputs = false;
     [Tooltip("Factor de velocidad al caminar hacia atrás.")]
     [SerializeField, Range(0.2f, 1f)] private float factorRetroceso = 0.6f;
+    [Header("Correr (#58)")]
+    [Tooltip("Velocidad al correr con Shift, como múltiplo de la velocidad al caminar.")]
+    [SerializeField, Range(1f, 3f)] private float factorCorrer = 1.8f;
+    [Tooltip("Velocidad de la animación de caminar mientras corre (no hay animación propia de correr).")]
+    [SerializeField, Range(1f, 2.5f)] private float velocidadAnimacionCorrer = 1.5f;
 
     private Animator anim;
     private CharacterController characterController;
@@ -29,6 +34,12 @@ public class PlayerController : MonoBehaviour
 
     /// <summary>Velocidad horizontal actual (m/s).</summary>
     public float VelocidadActual => currentSpeed;
+
+    /// <summary>True mientras corre con Shift (solo hacia adelante).</summary>
+    public bool Corriendo { get; private set; }
+
+    /// <summary>True si los pies tocan el suelo.</summary>
+    public bool EnSuelo => characterController != null && characterController.isGrounded;
 
     private void Awake()
     {
@@ -51,6 +62,8 @@ public class PlayerController : MonoBehaviour
     {
         currentSpeed = 0f;
         speedVelocity = 0f;
+        Corriendo = false;
+        if (anim != null) anim.speed = 1f;
         if (anim != null && anim.isActiveAndEnabled) anim.SetFloat(VelY, 0f);
     }
 
@@ -90,7 +103,12 @@ public class PlayerController : MonoBehaviour
             transform.rotation = Quaternion.Euler(0f, y, 0f);
         }
 
-        float velocidadObjetivo = retrocede ? moveSpeed * factorRetroceso : moveSpeed * dir.magnitude;
+        // Correr: Shift mientras avanza. Hacia atrás no se corre.
+        Corriendo = hayEntrada && !retrocede && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
+        if (anim != null) anim.speed = Corriendo ? velocidadAnimacionCorrer : 1f;
+
+        float velocidadObjetivo = retrocede ? moveSpeed * factorRetroceso
+                                : moveSpeed * dir.magnitude * (Corriendo ? factorCorrer : 1f);
         currentSpeed = Mathf.SmoothDamp(currentSpeed, velocidadObjetivo, ref speedVelocity, 0.1f);
 
         Vector3 movimiento = (retrocede ? -transform.forward : transform.forward) * currentSpeed;

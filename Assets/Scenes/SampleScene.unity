@@ -44005,6 +44005,23 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 5642f77daf161074e825781e9f44f77f, type: 3}
   m_PrefabInstance: {fileID: 2049696812}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1950000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1580096429}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a8b2ee1226a460db2ebfeb948401e16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PasosJugador
+  sonidos:
+  - {fileID: 8300000, guid: 42e65e088b3f4374e851b8dbd38f3df9, type: 3}
+  - {fileID: 8300000, guid: 8bc94ec6ed537e743b481638bdcd503d, type: 3}
+  - {fileID: 8300000, guid: 5a9383dda6cabc047b7a297602e93eb4, type: 3}
+  - {fileID: 8300000, guid: e9714160ce34f2b4ab63ff8c27bd68e1, type: 3}
 --- !u!114 &1580096432
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -56097,6 +56114,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5642f77daf161074e825781e9f44f77f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1580096433}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5642f77daf161074e825781e9f44f77f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1950000001}
   m_SourcePrefab: {fileID: 100100000, guid: 5642f77daf161074e825781e9f44f77f, type: 3}
 --- !u!1 &2052911871
 GameObject:
