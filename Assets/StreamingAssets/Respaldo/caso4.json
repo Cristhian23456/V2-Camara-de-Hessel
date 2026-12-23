@@ -76,7 +76,7 @@
       ]
     },
     "beck": {
-      "puntajeCorrecto": 32,
+      "puntajeCorrecto": 33,
       "categoriaCorrecta": 3,
       "cuestionario": "uiCuestionarioBeck[3]"
     },
@@ -776,19 +776,19 @@
           {
             "respuesta": "Depresión moderada",
             "esCorrecta": false,
-            "retroalimentacion": "Incorrecto. Se identificaron 8 de 9 criterios diagnósticos establecidos en el Manual Diagnóstico DSM-5-TR. Adicionalmente, en el Inventario de Depresión de Beck obtuvo una puntuación de 32, lo cual no respalda completamente el diagnóstico mencionado.",
+            "retroalimentacion": "Incorrecto. Se identificaron 8 de 9 criterios diagnósticos establecidos en el Manual Diagnóstico DSM-5-TR. Adicionalmente, en el Inventario de Depresión de Beck obtuvo una puntuación de 33, lo cual no respalda completamente el diagnóstico mencionado.",
             "srcAudio": "AudioRetroalimentacion/Pregunta7R1"
           },
           {
             "respuesta": "Depresión grave.",
             "esCorrecta": true,
-            "retroalimentacion": "Correcto. Se identificaron 8 de 9 criterios diagnósticos establecidos en el Manual Diagnóstico DSM-5-TR. Adicionalmente, en el Inventario de Depresión de Beck obtuvo una puntuación de 32, respaldando el diagnóstico mencionado.",
+            "retroalimentacion": "Correcto. Se identificaron 8 de 9 criterios diagnósticos establecidos en el Manual Diagnóstico DSM-5-TR. Adicionalmente, en el Inventario de Depresión de Beck obtuvo una puntuación de 33, respaldando el diagnóstico mencionado.",
             "srcAudio": "AudioRetroalimentacion/Pregunta7R2"
           },
           {
             "respuesta": "Depresión leve",
             "esCorrecta": false,
-            "retroalimentacion": "Incorrecto. Se identificaron 8 de 9 criterios diagnósticos establecidos en el Manual Diagnóstico DSM-5-TR. Adicionalmente, en el Inventario de Depresión de Beck obtuvo una puntuación de 32, lo cual no respalda completamente el diagnóstico mencionado.",
+            "retroalimentacion": "Incorrecto. Se identificaron 8 de 9 criterios diagnósticos establecidos en el Manual Diagnóstico DSM-5-TR. Adicionalmente, en el Inventario de Depresión de Beck obtuvo una puntuación de 33, lo cual no respalda completamente el diagnóstico mencionado.",
             "srcAudio": "AudioRetroalimentacion/Pregunta7R3"
           }
         ]

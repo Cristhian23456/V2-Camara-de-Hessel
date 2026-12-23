@@ -200,13 +200,13 @@ Estos textos no van en `Inicial/Desarrollo/Final`, porque el juego los muestra e
 
 **Fichas y resultados:**
 - Criterios DSM-5-TR: 8 de 9 se marcan "Sí". En el video se ven el 2, 3 y 4 como "Sí" y el 5 como "No".
-- Beck (BDI-2): 32 puntos.
+- Beck (BDI-2): 33 puntos (2+2+2+1+3+0+2+2+1+2+1+1+1+1+1+2+1+2+2+1+3, las respuestas marcadas en el cuestionario de la escena). El guion y los audios del diagnóstico decían 32.
 - Categorías: Mínimo 0–13, Leve 14–19, Moderado 20–28, Grave 29–63.
 - Puntajes de la partida grabada: 232 en la fase inicial, 49 en desarrollo y 59 en la evaluación final.
 
 **Pendiente de pedir al docente:**
-- La retroalimentación de las respuestas incorrectas que no se eligieron en la partida.
-- El valor real de `calificacion` de cada pregunta.
+- El valor real de `calificacion` de cada pregunta (hoy todas valen 1).
 - El texto completo de los 9 criterios del DSM.
-- Los diálogos del caso de Juan (caso 1), del que no hay video.
-- Confirmar las retroalimentaciones PENDIENTE escuchando `Assets/Audio/AudioRetroalimentacion/Pregunta{1,2,3,4,7}R*.mp3` (el caso 4 usa los audios 1, 2, 3, 4 y 7).
+- Volver a grabar `Pregunta7R1` y `Pregunta7R2`: dicen «puntuación de 32» y el Beck correcto es 33.
+
+**Ya resuelto (23-dic-2026):** las retroalimentaciones que faltaban se transcribieron de sus audios. El caso 4 usa los audios `Pregunta1`, `2`, `5` (llanto), `6` (información faltante) y `7` (diagnóstico); `Pregunta3` y `Pregunta4` son del caso 1 (ver `caso1_guion.md`).

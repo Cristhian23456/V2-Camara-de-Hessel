@@ -22,7 +22,7 @@ El estudiante recorre una réplica 3D del laboratorio de psicología y, desde la
 | Caso | Paciente | Diagnóstico esperado | Estado |
 | --- | --- | --- | --- |
 | 1 | Juan, 30 años, asistente financiero, presión laboral | 3 criterios DSM · Beck 11 (Mínima) | Diálogos de prueba: falta el guion real |
-| 4 | Paola, 33 años, gestora de marca, desesperación | 8 criterios DSM · Beck 32 (Grave) · Depresión grave | Completo |
+| 4 | Paola, 33 años, gestora de marca, desesperación | 8 criterios DSM · Beck 33 (Grave) · Depresión grave | Completo |
 
 El caso de cada partida se elige al azar entre los disponibles. "Volver a intentarlo" repite el mismo caso.
 
