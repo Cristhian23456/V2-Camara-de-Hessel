@@ -105,7 +105,7 @@ public class DialogosManager : MonoBehaviour
     [SerializeField] private GameObject btnContinuarDesarrollo;
     [SerializeField] private GameObject personajeC4Llorando, personajeC4;
     [SerializeField] private GameObject pc1, pc4, tc1, tc4;
-    bool estado = true;
+    private Preguntas preguntaContada;
     private bool d1, d2, d3;
     private bool startDeferred = false;
     private string deferredPhase = "";
@@ -862,11 +862,15 @@ public class DialogosManager : MonoBehaviour
                     caliPorIncorrecto = result;
                     calificacion.valorIncorrecto = result;
                     calificacion.valorPregunta = cali;
-                    if (estado == true)
+                    // Cada pregunta suma una sola vez a los puntos posibles y al avance, aunque se
+                    // repita tras una respuesta incorrecta. Antes dependía de una bandera "estado", que solo
+                    // volvía a true con una respuesta correcta: en la sesión 1 (que avanza sola tras
+                    // un error) la pregunta siguiente no se contaba y el avance quedaba en 87 %.
+                    if (!ReferenceEquals(preguntaContada, pregunta))
                     {
                         calificacion.incrementarFinal(cali, RubricaCaso.CriterioPreguntas(fase));
                         calificacion.incrementarContador();
-                        estado = false;
+                        preguntaContada = pregunta;
                     }
 
                     listButtons[i].onClick.AddListener(() => darFuncionBtn(pregunta.pregunta, retroalimentacion, esCorrecta, respuesta, respuestaObj, cali, pregunta.id));
@@ -1033,7 +1037,6 @@ public class DialogosManager : MonoBehaviour
         {
             if (vistaFicha != null) vistaFicha.addPregunta(preguntaRe, respuesta, retroalimentacion);
             if (calificacion != null) calificacion.incrementar(valorSumar, RubricaCaso.CriterioPreguntas(fase));
-            estado = true;
             if (btn_aceptar != null)
             {
                 btn_aceptar.gameObject.SetActive(false);
