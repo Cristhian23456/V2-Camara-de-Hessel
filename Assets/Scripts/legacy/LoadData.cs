@@ -9,7 +9,8 @@ using System;
 public class LoadData : MonoBehaviour
 {
 
-    private string apiUrl = "https://api-labpsicologia.onrender.com/api/";
+    // B18 (#61): la URL sale de StreamingAssets/Config/fuente_datos.json.
+    private static string apiUrl => FuenteDatos.UrlApi + "/";
     public event Action<List<Historial>> OnHistorialListReady;  // Evento que se dispara cuando el historial está listo
     [SerializeField]
     public bool tieneHistorial;
@@ -30,7 +31,11 @@ public class LoadData : MonoBehaviour
             yield return request.SendWebRequest();
             if (request.result != UnityWebRequest.Result.Success)
             {
-                Debug.LogError("Error al obtener el historial: " + request.error);
+                // El historial solo existe en la API antigua (#11): si la fuente es otra, es un aviso, no un error.
+                if (FuenteDatos.Actual == TipoFuente.Api)
+                    Debug.LogError("Error al obtener el historial: " + request.error);
+                else
+                    Debug.LogWarning("Historial no disponible (la API antigua no responde): " + request.error);
             }
             else
             {

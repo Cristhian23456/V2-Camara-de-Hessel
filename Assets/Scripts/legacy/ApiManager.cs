@@ -9,8 +9,8 @@ using System;
 
 public class ApiManager : MonoBehaviour
 {
-    [SerializeField]
-    private string apiUrl = "https://api-labpsicologia.onrender.com/api";
+    // B18 (#61): la URL de la API ya no vive aquí, sale de StreamingAssets/Config/fuente_datos.json.
+    private static string apiUrl => FuenteDatos.UrlApi;
     [SerializeField]
     private TextMeshProUGUI txtDatos;
     public List<Dialogos> dialogosList = new List<Dialogos>();
@@ -138,7 +138,12 @@ public class ApiManager : MonoBehaviour
                 return;
         }
 
-        Debug.Log("Cargando dinámicamente recursos de diálogos desde la API para el caso: " + nroCaso);
+        CargarDesdeApi();
+    }
+
+    private void CargarDesdeApi()
+    {
+        Debug.Log("Cargando dinámicamente recursos de diálogos desde la API para el caso: " + nroCaso + " (" + apiUrl + ")");
 
         StartCoroutine(GetDialogosFromApi(nroCaso, "Inicial", (dialogos) => {
             dialogosList = dialogos;
@@ -176,6 +181,17 @@ public class ApiManager : MonoBehaviour
             EntregarInicial(contenido.Inicial);
             EntregarDesarrollo(contenido.Desarrollo);
             EntregarFinal(contenido.Final);
+            yield break;
+        }
+
+        // B18: Firebase falló → API antigua como respaldo (ella misma cae a los datos locales si falla).
+        if (FuenteDatos.ApiComoRespaldo)
+        {
+            Debug.LogWarning($"{LogTag} Firebase no respondió ({contenido.MensajeUsuario}). Se intenta la API de respaldo.");
+            AvisoUI.Mostrar("Servidor de respaldo",
+                "La base de datos principal no respondió. Se intenta con el servidor de respaldo.",
+                TipoAviso.Advertencia, 6f);
+            CargarDesdeApi();
             yield break;
         }
 
@@ -542,10 +558,13 @@ public class ApiManager : MonoBehaviour
     // =====================================================================
     private bool avisoSinConexionMostrado;
 
-    /// <summary>Si la API falla, intenta los datos locales (solo Editor o Development Build).</summary>
+    /// <summary>
+    /// Si la fuente falla, intenta los datos locales: siempre en el Editor o un Development Build,
+    /// y en el build final si fuente_datos.json tiene "respaldoLocal": true (B18).
+    /// </summary>
     private void FallarOUsarRespaldo(int caso, string fase, string mensajeUsuario, Action<List<Dialogos>> callback)
     {
-        if (ModoDesarrollo.PermitirRespaldoLocal && CargarFaseLocal(fase, callback, mensajeUsuario))
+        if ((ModoDesarrollo.PermitirRespaldoLocal || FuenteDatos.RespaldoLocal) && CargarFaseLocal(fase, callback, mensajeUsuario))
             return;
         NotificarFallo(fase, mensajeUsuario);
     }
@@ -569,7 +588,7 @@ public class ApiManager : MonoBehaviour
         if (avisoSinConexionMostrado) return;
         avisoSinConexionMostrado = true;
         AvisoUI.Mostrar("Modo sin conexión",
-            "Se están usando los datos locales, no el contenido del servidor.",
+            "No se pudo conectar con el servidor: se usa la copia del caso guardada en este equipo. Tu nota se guarda igual.",
             TipoAviso.Advertencia, 8f);
     }
 

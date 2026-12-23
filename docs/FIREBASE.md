@@ -12,7 +12,15 @@ Se cambia en un solo archivo, `Assets/StreamingAssets/Config/fuente_datos.json`,
 | `api` | API antigua de Render |
 | `local` | `StreamingAssets/Respaldo/casoN.json`, sin red |
 
-Si Firebase o la API fallan, en el Editor y en los *Development Build* se usan los datos locales y aparece el aviso "Modo sin conexión". En el build final se muestra el error con el botón para reintentar. El modo desarrollador (B03) siempre usa los datos locales.
+Desde B18 (#61), el mismo archivo define también los respaldos:
+
+| Campo | Valor por defecto | Qué hace |
+| --- | --- | --- |
+| `apiComoRespaldo` | `true` | Si Firebase falla, se intenta la API antigua |
+| `respaldoLocal` | `true` | Si todo falla, se usan los datos locales, también en el build final |
+| `urlApi` | `https://api-labpsicologia.onrender.com/api` | URL de la API antigua (la única del juego) |
+
+Cada respaldo muestra un aviso en pantalla ("Servidor de respaldo" o "Modo sin conexión"). Si `respaldoLocal` es `false` y nada responde, el build muestra el error con el botón para reintentar. En el Editor y en los *Development Build* los datos locales se usan siempre como último recurso. El modo desarrollador (B03) siempre usa los datos locales.
 
 ## Crear el proyecto (una sola vez)
 

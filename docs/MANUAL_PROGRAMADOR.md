@@ -57,8 +57,8 @@ Assets/
     legacy/              Lógica EN USO por las escenas
       Entidades/         Clases de datos que llegan de la API (Dialogos, Preguntas, Historial…)
     Escenario/           Sala de control: cámara en vivo, consentimiento con firma, áreas restringidas
-    core/                Utilidades y datos (parte en uso, parte sin conectar)
-    Systems/, UI/        Arquitectura nueva SIN conectar a las escenas (ver 4.4)
+    core/                Datos (intentos, rúbricas, Firebase), modo desarrollador y utilidades
+    UI/                  Pantalla de resultado (B11)
   Editor/                Herramientas de Editor (menú Tools)
   Resources/             Audios de preguntas y retroalimentación (se cargan por ruta)
 docs/                    Documentación (este manual)
@@ -106,11 +106,11 @@ El usuario se acepta como `usuario` o como `usuario@utpl.edu.ec`, y se envía si
 | `AreaRestringida` + `AvisoUI` | Avisos tipo toast al acercarse a una puerta restringida |
 | `PublicoObservacion` (prefab en `Prefabs/Observacion/`) | Las 7 personas sentadas en la sala de Observación. Para mover a alguien se mueve su `Asiento_N`; para cambiar el modelo se reemplaza el hijo del asiento |
 
-### 4.4 Arquitectura nueva sin conectar
+### 4.4 Arquitectura nueva sin conectar (eliminada en B18)
 
-`Scripts/core`, `Scripts/Systems` y `Scripts/UI` tienen una arquitectura nueva (`UIManager`, `SessionManager`, `AssessmentSystem`, `RetryManager`, `CameraDirector`, `UIRouter`, `EventBus`…). **Casi nada de esto está en una escena ni en un prefab** (issue #16). Tampoco existen assets `CaseSetupSO`, así que `ApiManager.GetCaseSetup()` devuelve `null` y el código usa la configuración "legacy" (la lista `casoConfigs` de `DialogosManager` y los arreglos del Inspector).
+Hasta diciembre de 2026 había una arquitectura nueva que nunca se conectó a las escenas (issue #16): `UIManager`, `SessionManager`, `AssessmentSystem`, `RetryManager`, `CameraDirector`, `UIRouter`, `EventBus` y otros 14 scripts. En B18 (#61) se eliminaron los 21 scripts después de comprobar que ninguna escena, prefab, asset ni script en uso los referenciaba. Quedan en el historial de git si alguien los necesita.
 
-Antes de usar algo de esa carpeta, comprueba con *Find References In Scene* que de verdad se ejecuta.
+Se conservan `CaseSetupSO` y `CasoClinicoSO`, porque `ApiManager`, `DialogosManager`, `BeckInventory` y `FichaDiagnostico` los consultan. Todavía no existen assets `CaseSetupSO`, así que `ApiManager.GetCaseSetup()` devuelve `null` y el código usa la configuración "legacy" (la lista `casoConfigs` de `DialogosManager`). E1 y E2 los reemplazan por el paquete de caso.
 
 Sí están en uso desde `core/Utilities`:
 - `AvatarLipSync`: mueve la boca solo del avatar que habla (`SetSpeaking`).
@@ -120,8 +120,8 @@ Sí están en uso desde `core/Utilities`:
 
 1. **Login** (`Iniciar sesion`): `LoginUsuario.IniciarSesion` → `WebService.Login` → `WebServiceCallback(LoginResultado)`. Si es `Ok`, llena `DataUsers` y carga `SampleScene`.
 2. **Historial (opcional):** `HistoryManager.funBtnHistorial` → `LoadData.getHistory` → el estudiante elige una partida → `LoadData.tieneHistorial = true` y `LoadData.fase`.
-3. **Inicio de `SampleScene`:** `ApiManager.Start` elige el caso y activa sus personajes (`personajesCasos`: 0‑1 son del Caso 1, 2‑3 del Caso 4). `ManagerData.Start` decide si se reanuda desde el historial (salta la cinemática) o se empieza desde cero.
-4. **Carga de diálogos:** `ApiManager.CargarRecursosCaso` pide en paralelo las fases Inicial, Desarrollo y Final y avisa con `DialogosCargadosEvent`, `DialogosCargadosDesarrolladoEvent` y `DialogosCargadosFinalEvent`. Si falla, se dispara `DialogosErrorEvent` y `ReintentarCarga()` permite volver a intentarlo.
+3. **Inicio de `SampleScene`:** `ApiManager.Start` elige el caso (el mismo de antes si viene de "Volver a intentarlo", B19) y activa sus personajes (`personajesCasos`: 0‑1 son del Caso 1, 2‑3 del Caso 4). `ManagerData.Start` decide si se reanuda desde el historial (salta la cinemática) o se empieza desde cero.
+4. **Carga de diálogos:** `ApiManager.CargarRecursosCaso` pide las fases Inicial, Desarrollo y Final a la fuente configurada (ver 6.0) y avisa con `DialogosCargadosEvent`, `DialogosCargadosDesarrolladoEvent` y `DialogosCargadosFinalEvent`. Si falla, se dispara `DialogosErrorEvent` y `ReintentarCarga()` permite volver a intentarlo.
 5. **Entrevista:** `DialogosManager` recorre `dialogosList[contador]`. En cada diálogo:
    - si el personaje es el psicólogo o terapeuta, activa su cámara y su lip-sync; si no, los del paciente;
    - si `tienePregunta`, carga la pregunta (`get-questionsId`) y muestra las respuestas;
@@ -132,13 +132,39 @@ Sí están en uso desde `core/Utilities`:
    - Desarrollo, `contador == 1`: el paciente se sienta.
    - Desarrollo, `contador == 8`: aplicación del test.
 7. **Evaluación:** ficha DSM (`FichaDiagnostico`), Inventario de Beck (`BeckInventory`) y puntaje (`Calificacion`).
-8. **Cierre:** `FinalizarCaso`.
+8. **Cierre:** `FinalizarCaso` guarda el intento y abre `PantallaResultado`. "Volver a intentarlo" llama a `SesionSimulacion.VolverAIntentar(caso)`, que recarga la escena con el mismo caso desde la sesión 1. "Finalizar juego" y "Enviar y salir" llaman a `SesionSimulacion.Finalizar()`, que vuelve al login. Las dos limpian el historial de fases, el tiempo, el audio y el cursor (B19).
 
 > Los eventos dependen del **número de orden** del diálogo. Si se agregan o quitan diálogos en Firestore, hay que revisar estos índices.
 
-## 6. API de contenido clínico
+## 6. Fuente de datos y API de contenido clínico
 
-Los diálogos y las preguntas vienen de una API Express en Render respaldada por Firebase Firestore. **El código del backend no está en este repositorio.**
+### 6.0 Fuente de datos única (B18 · #61)
+
+Todo se configura en `Assets/StreamingAssets/Config/fuente_datos.json`. Como está en StreamingAssets, también se puede cambiar en un build:
+
+```json
+{
+  "fuente": "firebase",
+  "apiComoRespaldo": true,
+  "respaldoLocal": true,
+  "urlApi": "https://api-labpsicologia.onrender.com/api"
+}
+```
+
+| Campo | Qué hace |
+| --- | --- |
+| `fuente` | `firebase` (principal), `api` (API antigua de Render) o `local` (solo `StreamingAssets/Respaldo`) |
+| `apiComoRespaldo` | Si Firebase falla, se intenta la API antigua |
+| `respaldoLocal` | Si todo falla, se usan los datos locales, también en el build final. En el Editor y en un Development Build se usan siempre |
+| `urlApi` | URL de la API antigua. Es la **única** del juego: la usan `ApiManager` y `LoadData` por `FuenteDatos.UrlApi` |
+
+Con `fuente = firebase` el orden es: Firebase → API (si `apiComoRespaldo`) → datos locales (si `respaldoLocal`). Cada vez que se usa un respaldo, el estudiante ve un aviso en pantalla (`AvisoUI`), no solo un mensaje en la consola. Si ninguna fuente responde, se dispara `DialogosErrorEvent` y el botón "Reintentar" vuelve a probar.
+
+El historial de partidas (`get-user-history`) solo existe en la API antigua. Si la fuente no es `api` y la API no responde, queda como aviso en la consola, no como error.
+
+### 6.1 API antigua (respaldo)
+
+Los diálogos y las preguntas venían de una API Express en Render respaldada por Firebase Firestore (hoy responde HTTP 500, #11). **El código del backend no está en este repositorio.**
 
 | Endpoint (`https://api-labpsicologia.onrender.com/api`) | Lo usa | Devuelve |
 | --- | --- | --- |
@@ -146,7 +172,7 @@ Los diálogos y las preguntas vienen de una API Express en Render respaldada por
 | `GET /get-questionsId/{preguntaId}` | `ApiManager` | Una `Preguntas` con sus `Respuestas` |
 | `GET /get-user-history/{usuario}` | `LoadData` | `HistorialContainer` |
 
-La URL base está en dos sitios, `ApiManager.apiUrl` y `LoadData.apiUrl` (issue #18). Si cambia, hay que actualizar ambos.
+La URL base sale de `fuente_datos.json` (`urlApi`); ya no está escrita en el código.
 
 Ajustes de red en el Inspector de `ApiManager`: `timeoutSegundos` (60), `maxIntentos` (3) y `esperaInicialSegundos` (2, se duplica en cada reintento). El plan gratuito de Render "duerme" el servicio, así que la primera petición puede tardar.
 
@@ -158,7 +184,7 @@ Ajustes de red en el Inspector de `ApiManager`: `timeoutSegundos` (60), `maxInte
 
 Los audios se cargan con `Resources.Load<AudioClip>(srcAudio sin extensión)`. El archivo tiene que estar dentro de `Assets/Resources` con esa misma ruta.
 
-### 6.1 Intentos de los estudiantes (B10 · #46)
+### 6.2 Intentos de los estudiantes (B10 · #46)
 
 Cada partida queda registrada como un **intento**. El código está en `Scripts/core/Data/Intentos/`.
 
@@ -187,7 +213,7 @@ Los CSV son para Excel en español: separador `;`, coma decimal y UTF-8 con BOM.
 - **Rechazos:** si las reglas lo rechazan (HTTP 400/403), se marca `rechazado` con el motivo en `error_envio` y no se reintenta.
 - **Lo que no se envía:** los intentos del modo desarrollador (`modo = Desarrollador`), los que no tienen usuario y los de casos que no sean 1 o 4.
 
-### 6.2 Rúbrica y resultado (B11 · #47)
+### 6.3 Rúbrica y resultado (B11 · #47)
 
 La nota de cada caso se define en una rúbrica editable, sin programar: `Assets/Resources/Rubricas/RubricaCaso{N}.asset` (clase `RubricaCaso`, menú *Create ▸ Cámara de Gesell ▸ Rúbrica de caso*). Se carga sola por número de caso.
 
@@ -256,8 +282,8 @@ Para probar las rúbricas sin jugar, usa **Tools ▸ Datos ▸ Probar rúbricas*
 | Problema | Issue | Estado |
 | --- | --- | --- |
 | La API responde HTTP 500 en todas las lecturas de Firestore (falla en el backend de Render, no en Unity) | #11 | Abierto: revisar los logs y las variables de entorno en Render |
-| Arquitectura nueva sin conectar; no existen assets `CaseSetupSO` | #16 | Abierto |
-| `SaveData` no persiste nada: solo imprime en consola | #46 | Resuelto en B10: ver sección 6.1 |
+| Arquitectura nueva sin conectar; no existen assets `CaseSetupSO` | #16 | Resuelto en B18: se eliminaron los 21 scripts sin uso. `CaseSetupSO` queda para E1 y E2 |
+| `SaveData` no persiste nada: solo imprime en consola | #46 | Resuelto en B10: ver sección 6.2 |
 | El token de campus3d quedó en el historial de git | #14 | Hay que pedir uno nuevo a campus3d |
 | Los textos de `FichaC4` son un borrador | #12 | Validar con Psicología |
 | Faltan capturas de antes y después de las mejoras de diálogos | #4 | PR #22 |
