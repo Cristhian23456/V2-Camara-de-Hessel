@@ -64657,6 +64657,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   prefijoHueco: TutorGif
+  videoHueco: Tutor
   candidatos:
   - TerapeutaC4
   - TerapeutaC1
@@ -64664,10 +64665,10 @@ MonoBehaviour:
   fuente: {fileID: 1254019941}
   sensibilidad: 4
   aperturaMaxima: 14
-  distancia: 0.95
-  bajarMirada: 0.18
+  distancia: 1.6
+  bajarMirada: 0.22
   campoVision: 24
-  fondo: {r: 0.17, g: 0.2, b: 0.25, a: 1}
+  fondo: {r: 0, g: 0, b: 0, a: 0}
 --- !u!1 &1048293189
 GameObject:
   m_ObjectHideFlags: 0

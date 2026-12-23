@@ -1,11 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Video;
 
 /// <summary>
-/// Narrador 3D de medio cuerpo (B13 · #57). Reemplaza la animación 2D "TutorGif" del panel de
-/// diálogo por un retrato en vivo de un personaje del proyecto, en el mismo lugar y tamaño, así que
-/// no tapa el texto ni las opciones.
+/// Narrador 3D de medio cuerpo (B13 · #57). Reemplaza al narrador 2D (la animación "TutorGif" de los
+/// paneles y el video del tutor de la introducción) por un retrato en vivo de un personaje del
+/// proyecto, en el mismo lugar y tamaño, así que no tapa el texto ni las opciones. El fondo es
+/// transparente: el personaje queda flotando sobre el panel.
 ///
 /// - Personaje: una copia del terapeuta que NO se usa en la partida (el del otro juego de escena),
 ///   para que el narrador no sea la misma persona que el estudiante tiene delante. A la copia se le
@@ -14,6 +16,7 @@ using UnityEngine.UI;
 ///   abre según el volumen del audio, con subida rápida y bajada suave.
 /// - Vida en reposo: respiración (pecho) y pequeños movimientos de cabeza. Los modelos no tienen
 ///   párpados articulados ni blendshapes, por eso no hay parpadeo.
+/// - La cámara sigue la cabeza en cada cuadro, así el encuadre no depende de la pose de la animación.
 /// - La cámara del retrato solo se enciende mientras algún hueco está visible.
 /// </summary>
 public class NarradorRetrato : MonoBehaviour
@@ -21,6 +24,8 @@ public class NarradorRetrato : MonoBehaviour
     [Header("Dónde se muestra")]
     [Tooltip("Los objetos de la UI cuyo nombre empieza así se reemplazan por el retrato (la animación 2D del tutor).")]
     [SerializeField] private string prefijoHueco = "TutorGif";
+    [Tooltip("Además, los videos de la UI cuyo clip contenga este texto (el video del tutor de la introducción).")]
+    [SerializeField] private string videoHueco = "Tutor";
 
     [Header("Personaje")]
     [Tooltip("Personajes candidatos, por nombre. Se usa el primero que esté desactivado (el que no juega en esta partida).")]
@@ -33,10 +38,13 @@ public class NarradorRetrato : MonoBehaviour
     [SerializeField, Range(0f, 30f)] private float aperturaMaxima = 14f;
 
     [Header("Encuadre")]
-    [SerializeField] private float distancia = 0.95f;
-    [SerializeField] private float bajarMirada = 0.18f;
+    [Tooltip("Distancia de la cámara a la cabeza, en metros: más grande muestra más cuerpo.")]
+    [SerializeField] private float distancia = 1.6f;
+    [Tooltip("Cuánto más abajo de la cabeza apunta la cámara (deja aire sobre la cabeza).")]
+    [SerializeField] private float bajarMirada = 0.22f;
     [SerializeField, Range(10f, 60f)] private float campoVision = 24f;
-    [SerializeField] private Color fondo = new Color(0.17f, 0.2f, 0.25f, 1f);
+    [Tooltip("Alfa 0 = sin fondo: el personaje queda flotando sobre el panel.")]
+    [SerializeField] private Color fondo = new Color(0f, 0f, 0f, 0f);
 
     private static readonly Vector3 Lugar = new Vector3(0f, -500f, 0f);
 
@@ -57,6 +65,17 @@ public class NarradorRetrato : MonoBehaviour
         {
             if (rt.gameObject.scene.IsValid() && rt.name.StartsWith(prefijoHueco)) huecos.Add(rt);
         }
+        if (!string.IsNullOrEmpty(videoHueco))
+        {
+            foreach (var vp in Resources.FindObjectsOfTypeAll<VideoPlayer>())
+            {
+                if (!vp.gameObject.scene.IsValid() || vp.clip == null || !vp.clip.name.Contains(videoHueco)) continue;
+                var rt = vp.GetComponent<RectTransform>();
+                if (rt != null && !huecos.Contains(rt)) huecos.Add(rt);
+            }
+        }
+        // El narrador 2D se oculta desde el primer cuadro; el retrato aparece cuando esté listo.
+        foreach (var h in huecos) Colocar(h);
         if (huecos.Count == 0) Debug.LogWarning("[NarradorRetrato] No hay objetos '" + prefijoHueco + "' en la UI.");
     }
 
@@ -92,6 +111,7 @@ public class NarradorRetrato : MonoBehaviour
     private void LateUpdate()
     {
         if (!listo || camara == null || !camara.enabled) return;
+        Encuadrar(false);
         Vector3 derecha = raiz.right;
         float t = Time.time;
         // Después del Animator: los ajustes se suman a la pose de este cuadro.
@@ -108,11 +128,14 @@ public class NarradorRetrato : MonoBehaviour
 
     private void Armar()
     {
-        GameObject original = ElegirPersonaje();
-        if (original == null)
+        GameObject original = ElegirPersonaje(out bool definitivo);
+        if (original == null || !definitivo && Time.timeSinceLevelLoad < 3f)
         {
-            Debug.LogWarning("[NarradorRetrato] No se encontró ningún personaje candidato: se mantiene la imagen 2D.");
+            // Todavía no se desactivaron los personajes que no juegan: se vuelve a intentar.
+            if (Time.timeSinceLevelLoad < 3f) return;
+            Debug.LogWarning("[NarradorRetrato] No se encontró ningún personaje candidato: se vuelve al narrador 2D.");
             fallo = true;
+            Restaurar();
             return;
         }
 
@@ -167,15 +190,14 @@ public class NarradorRetrato : MonoBehaviour
         camara.farClipPlane = 10f;
         camara.depth = -50;
 
-        // Encuadre de medio cuerpo, de frente al personaje.
-        Vector3 objetivo = (cabeza != null ? cabeza.position : raiz.position + Vector3.up * 1.6f) - raiz.up * bajarMirada;
-        camGO.transform.position = objetivo + raiz.forward * distancia + raiz.up * 0.04f;
-        camGO.transform.LookAt(objetivo, raiz.up);
+        camara.allowHDR = false;   // el fondo transparente necesita el canal alfa tal cual
+        camara.allowMSAA = false;  // el suavizado lo hace la textura
+        Encuadrar(true);
 
         var luzGO = new GameObject("NarradorRetrato (luz)");
         luzGO.transform.SetParent(camGO.transform, false);
         luzGO.transform.localPosition = new Vector3(0.6f, 0.5f, 0f);
-        luzGO.transform.LookAt(objetivo);
+        luzGO.transform.localRotation = Quaternion.Euler(14f, -20f, 0f);
         var luz = luzGO.AddComponent<Light>();
         luz.type = LightType.Spot;
         luz.spotAngle = 60f;
@@ -184,13 +206,33 @@ public class NarradorRetrato : MonoBehaviour
         luz.color = new Color(1f, 0.95f, 0.88f);
         luz.cullingMask = 1 << numCapa;
 
-        foreach (var h in huecos) Colocar(h);
+        foreach (var raw in retratos) { raw.texture = textura; raw.color = Color.white; }
         listo = true;
         Debug.Log("[NarradorRetrato] Narrador 3D listo con '" + original.name + "'" + (mandibula == null ? " (sin mandíbula: no moverá la boca)." : "."));
     }
 
-    private GameObject ElegirPersonaje()
+    private Vector3 objetivoSuave;
+
+    /// <summary>
+    /// Pone la cámara de frente al personaje, apuntando un poco debajo de la cabeza. Se llama en cada
+    /// cuadro después del Animator: la pose de reposo puede subir o bajar la cabeza (sentado, de pie).
+    /// </summary>
+    private void Encuadrar(bool inmediato)
     {
+        Vector3 cab = cabeza != null ? cabeza.position : raiz.position + raiz.up * 1.6f;
+        Vector3 objetivo = cab - raiz.up * bajarMirada;
+        objetivoSuave = inmediato ? objetivo : Vector3.Lerp(objetivoSuave, objetivo, 1f - Mathf.Exp(-6f * Time.deltaTime));
+        var t = camara.transform;
+        t.position = objetivoSuave + raiz.forward * distancia + raiz.up * 0.05f;
+        t.LookAt(objetivoSuave, raiz.up);
+    }
+
+    private readonly List<RawImage> retratos = new List<RawImage>();
+
+    /// <param name="definitivo">true si se encontró un candidato desactivado (el que no juega).</param>
+    private GameObject ElegirPersonaje(out bool definitivo)
+    {
+        definitivo = false;
         var encontrados = new Dictionary<string, GameObject>();
         foreach (var t in Resources.FindObjectsOfTypeAll<Transform>())
         {
@@ -198,7 +240,7 @@ public class NarradorRetrato : MonoBehaviour
             foreach (var c in candidatos) if (t.name == c) { encontrados[c] = t.gameObject; break; }
         }
         foreach (var c in candidatos)
-            if (encontrados.TryGetValue(c, out var go) && !go.activeInHierarchy) return go;
+            if (encontrados.TryGetValue(c, out var go) && !go.activeInHierarchy) { definitivo = true; return go; }
         foreach (var c in candidatos)
             if (encontrados.TryGetValue(c, out var go)) return go;
         return null;
@@ -242,8 +284,12 @@ public class NarradorRetrato : MonoBehaviour
     {
         var img = hueco.GetComponent<Image>();
         if (img != null) img.enabled = false;
+        var rawViejo = hueco.GetComponent<RawImage>();
+        if (rawViejo != null) rawViejo.enabled = false;
         var anim = hueco.GetComponent<Animator>();
         if (anim != null) anim.enabled = false;
+        var video = hueco.GetComponent<VideoPlayer>();
+        if (video != null) { video.Stop(); video.enabled = false; }
 
         var go = new GameObject("Retrato3D", typeof(RectTransform), typeof(RawImage));
         var rt = (RectTransform)go.transform;
@@ -253,7 +299,24 @@ public class NarradorRetrato : MonoBehaviour
         rt.offsetMin = rt.offsetMax = Vector2.zero;
         var raw = go.GetComponent<RawImage>();
         raw.texture = textura;
+        raw.color = textura != null ? Color.white : Color.clear; // invisible hasta que haya retrato
         raw.raycastTarget = false;
+        retratos.Add(raw);
+    }
+
+    /// <summary>Si no se pudo armar el retrato, vuelve a mostrar el narrador 2D original.</summary>
+    private void Restaurar()
+    {
+        foreach (var raw in retratos) if (raw != null) Destroy(raw.gameObject);
+        retratos.Clear();
+        foreach (var h in huecos)
+        {
+            if (h == null) continue;
+            var img = h.GetComponent<Image>(); if (img != null) img.enabled = true;
+            var rawViejo = h.GetComponent<RawImage>(); if (rawViejo != null) rawViejo.enabled = true;
+            var anim = h.GetComponent<Animator>(); if (anim != null) anim.enabled = true;
+            var video = h.GetComponent<VideoPlayer>(); if (video != null) { video.enabled = true; video.Play(); }
+        }
     }
 
     private void OnDestroy()
