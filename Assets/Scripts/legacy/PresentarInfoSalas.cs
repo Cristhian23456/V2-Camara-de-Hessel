@@ -282,23 +282,23 @@ public class PresentarInfoSalas : MonoBehaviour
         
         cmaraAnimacion.SetActive(true);
         panelAnimacion.SetActive(true);
-        if (apiManager.getNroCaso() == 4)
+        if (CasoEnJuego.UsaEscenaCaso4)
         {
             PerAbriPuertaC4.SetActive(true);
             animTerapeutaC4.SetBool("abrir", true);
-        }else if(apiManager.getNroCaso() == 1)
+        }else if(CasoEnJuego.UsaEscenaCaso1)
         {
             PerAbriPuertaC1.SetActive(true);
             animTerapeutaC1.SetBool("abrir", true);
         }
         
         yield return new WaitForSeconds(animAbrir.length/2);
-        if (apiManager.getNroCaso() == 4)
+        if (CasoEnJuego.UsaEscenaCaso4)
         {
             PerAbriPuertaC4.SetActive(true);
             animTerapeutaC4.SetBool("abrir", false);
         }
-        else if(apiManager.getNroCaso() == 1)
+        else if(CasoEnJuego.UsaEscenaCaso1)
         { 
             PerAbriPuertaC1.SetActive(true);
             animTerapeutaC1.SetBool("abrir", false);

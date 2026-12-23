@@ -76,6 +76,38 @@ El importador revisa, entre otras cosas, que no haya preguntas en las posiciones
 
 > El issue menciona un "documento de base de datos" que no está en el repositorio. Esta estructura sale de lo que piden #44 y #46: hay que compararla con ese documento antes de cargar datos reales.
 
+## Puesta en producción (B23 · #62)
+
+**Depende de la cuenta institucional** (seguimiento en B25 · #65). Cuando esté:
+
+1. Crear el proyecto con la cuenta institucional y seguir **Crear el proyecto** (arriba), con los dos integrantes como *Propietarios*.
+2. Publicar las reglas, desde la consola o con la CLI de Firebase:
+
+```bash
+cd herramientas/firebase
+firebase deploy --only firestore:rules --project <projectId>
+```
+
+3. Subir los casos con `importar_casos.py` (**Subir los casos**, arriba).
+4. Pasar `FirebaseConfig.json` al otro integrante por un canal privado; **nunca** al repositorio.
+5. Comprobar todo de una vez:
+
+```bash
+python herramientas/firebase/verificar_produccion.py --config Assets/Resources/Config/FirebaseConfig.json --clave C:\ruta\clave.json
+```
+
+Revisa que el juego pueda leer los casos y no pueda listar intentos ni crear uno inválido, que los casos de Firestore sean iguales a los del repositorio y muestra los últimos intentos (sin cédula). Termina con "Todo correcto." o con la lista de lo que falta.
+
+6. Prueba de punta a punta: `fuente_datos = firebase`, jugar un caso completo y volver a ejecutar el paso 5: el intento debe aparecer arriba de la lista.
+7. Completar esta tabla:
+
+| Dato | Valor |
+|---|---|
+| Proyecto (`projectId`) | *pendiente* |
+| Cuenta propietaria | *pendiente* |
+| Administran | *pendiente* |
+| Fecha de puesta en producción | *pendiente* |
+
 ## Guardar un intento (para B10 · #46)
 
 ```csharp
@@ -93,5 +125,5 @@ Reenviar un intento con el mismo `id` no lo duplica. Las reglas rechazan el inte
 
 ```bash
 cd herramientas/firebase
-python -m unittest test_importar_casos
+python -m unittest test_importar_casos test_verificar_produccion
 ```

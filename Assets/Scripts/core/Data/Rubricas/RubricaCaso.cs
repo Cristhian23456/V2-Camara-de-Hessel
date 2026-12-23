@@ -194,8 +194,19 @@ public class RubricaCaso : ScriptableObject
     public static RubricaCaso Cargar(int caso)
     {
         if (cache.TryGetValue(caso, out var r) && r != null) return r;
-        r = Resources.Load<RubricaCaso>($"{CARPETA_RESOURCES}/RubricaCaso{caso}");
-        if (r == null) Debug.LogWarning($"[RubricaCaso] No hay rúbrica para el caso {caso} (Resources/{CARPETA_RESOURCES}/RubricaCaso{caso}). Se usa la fórmula histórica.");
+        // E2 (#66): el paquete del caso dice qué rúbrica usa (caso.rubrica); si no, RubricaCaso{N}.
+        string ruta = $"{CARPETA_RESOURCES}/RubricaCaso{caso}";
+        string delPaquete = CasoEnJuego.Id == caso ? CasoEnJuego.Paquete.rubrica : null;
+        if (!string.IsNullOrEmpty(delPaquete))
+        {
+            string p = delPaquete.Replace('\\', '/');
+            int i = p.IndexOf("Resources/", System.StringComparison.Ordinal);
+            if (i >= 0) p = p.Substring(i + "Resources/".Length);
+            if (p.EndsWith(".asset")) p = p.Substring(0, p.Length - ".asset".Length);
+            ruta = p;
+        }
+        r = Resources.Load<RubricaCaso>(ruta);
+        if (r == null) Debug.LogWarning($"[RubricaCaso] No hay rúbrica para el caso {caso} (Resources/{ruta}). Se usa la fórmula histórica.");
         cache[caso] = r;
         return r;
     }

@@ -88,9 +88,12 @@ Los textos comunes a todos los casos (indicaciones de las sesiones 2 y 3, notas 
 | 1 · Juan | **De prueba** (B03) | Completo, sacado de la escena y del código | Guion real del docente (B22 · #45); el llanto queda en `null` hasta tenerlo |
 | 4 · Paola | Reales (B22) | Completo | Retroalimentaciones de algunas respuestas incorrectas (marcadas PENDIENTE) |
 
-## 5. Siguiente paso (E2 · #66)
+## 5. Cómo lo usa el juego (E2 · #66)
 
-1. `ApiManager` lee el bloque `caso` del paquete (local o Firebase) y lo expone como `CasoActual`.
-2. Cada `if (nroCaso == 1/4)` de la tabla 1 pasa a leer su campo.
-3. La lista de casos disponibles sale de los paquetes que existan, no de un sorteo entre 1 y 4.
-4. Un caso 5 corto de prueba se juega sin cambiar código.
+- `CasoEnJuego` (`Assets/Scripts/core/Data/Casos/`) elige el caso entre los paquetes `casoN.json` que existan y expone el bloque `caso`. Ya no hay sorteo entre 1 y 4: **para agregar un caso basta con agregar su archivo** (y, si se usa Firebase, importarlo).
+- Los scripts leen del paquete: personajes y nombres de la escena (`ApiManager`, `DialogosManager`), posiciones de los eventos, "sentarse" y llanto (`DialogosManager`), ficha DSM (`FichaDiagnostico`, `VistaFicha`), puntaje, categoría y cuestionario de Beck (`BeckInventory`, `FinalizarCaso`), textos de la introducción (`IntroController`) y rúbrica (`RubricaCaso`, campo `caso.rubrica`).
+- **Juego de objetos de la escena.** La escena tiene dos juegos de personajes, puertas, escenarios y cuestionario de Beck: el del caso 1 y el del caso 4. Un caso nuevo elige uno con `escena.personajesCasos`: `[0, 1]` usa el del caso 1 y `[2, 3]` el del caso 4. El llanto solo existe en el juego del caso 4.
+- **Audio de la introducción.** Los audios grabados narran la intro de los casos 1 y 4; un caso nuevo muestra su texto sin audio. Los audios de las preguntas se enlazan por `srcAudio` en `CatalogoAudios`.
+- **Firebase.** El importador sube el bloque `caso` como texto en `casos/casoN.paqueteJson`. Si existe, el juego lo usa en lugar del local; el archivo local sigue siendo necesario para que el caso aparezca en la lista.
+- **Casos de prueba.** `"soloPrueba": true` hace que el caso aparezca solo en el modo desarrollador. `caso5.json` es un caso corto de prueba con el juego de escena del caso 1: se juega sin cambiar código.
+- El importador y el validador leen las posiciones de los eventos y la lista de casos de los paquetes, no de valores fijos.

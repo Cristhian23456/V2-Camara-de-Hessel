@@ -160,7 +160,8 @@ def validar(n):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--casos", type=int, nargs="+", default=[1, 4])
+    ap.add_argument("--casos", type=int, nargs="+",
+                    default=list(importar_casos.CASOS) if importar_casos is not None else [1, 4])
     args = ap.parse_args()
     if importar_casos is None:
         print("aviso: no se encontró herramientas/firebase/importar_casos.py; los diálogos no se validan")
