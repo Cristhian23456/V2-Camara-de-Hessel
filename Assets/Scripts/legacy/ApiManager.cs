@@ -87,8 +87,10 @@ public class ApiManager : MonoBehaviour
     void Start()
     {
         // Consumimos la api de manera diferida para acelerar la carga del juego
-        nroCaso = new System.Random().Next(2) == 0 ? 1 : 4;
-        Debug.Log("Número de caso generado (Diferido): " + nroCaso);
+        // B19: "Volver a intentarlo" repite el mismo caso; si no, se sortea entre 1 y 4.
+        int casoRepetido = SesionSimulacion.TomarCasoPendiente();
+        nroCaso = casoRepetido != 0 ? casoRepetido : (new System.Random().Next(2) == 0 ? 1 : 4);
+        Debug.Log((casoRepetido != 0 ? "Número de caso repetido: " : "Número de caso generado (Diferido): ") + nroCaso);
 
         if (personajesCasos == null || personajesCasos.Length < 4)
         {
