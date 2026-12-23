@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Manual de usuario · Simulador Cámara de Gesell</title>
+<link rel="stylesheet" href="estilo.css">
+<style>@page { @top-left { content: "Manual de usuario"; font: 8pt "Segoe UI", sans-serif; color: #8a94a3; } }</style>
+</head>
+<body>
+
+<!-- ======================= PORTADA ======================= -->
+<section class="portada">
+  <svg class="deco" viewBox="0 0 210 297" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <g fill="none" stroke="#e0a800" stroke-opacity=".22" stroke-width=".35">
+      <circle cx="196" cy="18" r="34"/><circle cx="196" cy="18" r="48"/><circle cx="196" cy="18" r="62"/><circle cx="196" cy="18" r="76"/>
+    </g>
+    <g stroke="#ffffff" stroke-opacity=".06" stroke-width=".3">
+      <line x1="0" y1="250" x2="210" y2="190"/><line x1="0" y1="262" x2="210" y2="202"/><line x1="0" y1="274" x2="210" y2="214"/>
+    </g>
+    <rect x="20" y="118" width="26" height="1.2" fill="#e0a800"/>
+  </svg>
+  <div class="contenido">
+    <span class="etiqueta">Manual de usuario · Estudiantes</span>
+    <h1>Simulador de la<br>Cámara de Gesell</h1>
+    <p class="sub">Guía para conducir la entrevista clínica de un paciente virtual: recorrido, sesiones, evaluación y resultado.</p>
+  </div>
+  <div class="hero"><img src="../img/juego_intro.jpg" alt=""></div>
+  <div class="pie">
+    <div><b>Universidad Técnica Particular de Loja</b><br>Practicum · XRLab · Carrera de Psicología</div>
+    <div class="der"><b>Versión 1.0</b><br>Enero de 2027</div>
+  </div>
+</section>
+
+<!-- ======================= ÍNDICE ======================= -->
+<section class="indice">
+  <h2>Contenido</h2>
+  <ol>
+    <li><span class="n">1</span><a href="#c1">Bienvenida</a><span class="pag"></span></li>
+    <li><span class="n">2</span><a href="#c2">Antes de empezar</a><span class="pag"></span></li>
+    <li><span class="n">3</span><a href="#c3">Controles</a><span class="pag"></span></li>
+    <li><span class="n">4</span><a href="#c4">El recorrido por el laboratorio</a><span class="pag"></span></li>
+    <li><span class="n">5</span><a href="#c5">Iniciar la simulación</a><span class="pag"></span></li>
+    <li><span class="n">6</span><a href="#c6">La entrevista en tres sesiones</a><span class="pag"></span></li>
+    <li><span class="n">7</span><a href="#c7">Tu resultado</a><span class="pag"></span></li>
+    <li><span class="n">8</span><a href="#c8">Solución de problemas</a><span class="pag"></span></li>
+    <li><span class="n">9</span><a href="#c9">Recomendaciones y preguntas frecuentes</a><span class="pag"></span></li>
+  </ol>
+
+  <div class="indice-resumen">
+    <div class="tarjeta"><div class="eti">Estructura</div><h4>Tres sesiones</h4><p>Entrevista inicial, aplicación de reactivos y devolución, con evaluación al final.</p></div>
+    <div class="tarjeta"><div class="eti">Aprobación</div><h4>7 sobre 10</h4><p>Puedes repetir el caso las veces que necesites; cada intento se guarda aparte.</p></div>
+  </div>
+</section>
+
+<!-- ======================= 1 ======================= -->
+<section class="capitulo" id="c1">
+  <div class="cab-capitulo"><span class="num">01</span><div><h2>Bienvenida</h2><p>Qué es el simulador y qué vas a hacer en él</p></div></div>
+
+  <p class="lead">En este simulador <strong>eres el psicólogo o la psicóloga</strong>. Recorres el laboratorio de psicología de la UTPL y, desde la Cámara de Gesell, conduces la entrevista clínica de un paciente virtual. Al final recibes tu nota con retroalimentación criterio por criterio.</p>
+
+  <p>La Cámara de Gesell es una sala de entrevista separada de una sala de observación por un vidrio espejado: desde un lado se ve sin ser visto. En la simulación, otras personas observan la entrevista desde esa sala mientras tú tomas las decisiones del terapeuta.</p>
+
+  <h3>Lo que vas a practicar</h3>
+  <div class="tarjetas">
+    <div class="tarjeta"><div class="eti">Sesión 1</div><h4>Entrevista inicial</h4><p>Encuadre, consentimiento informado y exploración de síntomas. Llenas la ficha DSM-5-TR.</p></div>
+    <div class="tarjeta"><div class="eti">Sesión 2</div><h4>Aplicación de reactivos</h4><p>El paciente responde el Inventario de Depresión de Beck (BDI-II) y tú lo puntúas.</p></div>
+    <div class="tarjeta"><div class="eti">Sesión 3</div><h4>Devolución</h4><p>Eliges la categoría de depresión y el diagnóstico presuntivo; el terapeuta cierra el caso.</p></div>
+  </div>
+
+  <h3>El camino completo</h3>
+  <div class="flujo">
+    <div class="etapa"><b>Ingreso</b>Inicio de sesión UTPL</div>
+    <div class="etapa"><b>Recorrido</b>Laboratorio y tutorial</div>
+    <div class="etapa"><b>Sesión 1</b>Entrevista y ficha DSM</div>
+    <div class="etapa"><b>Sesión 2</b>Inventario de Beck</div>
+    <div class="etapa"><b>Sesión 3</b>Devolución</div>
+    <div class="etapa"><b>Resultado</b>Nota y retroalimentación</div>
+  </div>
+
+  <div class="aviso info"><span class="ico">i</span><div><b class="t">Es una simulación de entrenamiento</b><p>Un proceso terapéutico real requiere más sesiones, más instrumentos y supervisión. El objetivo aquí es practicar la toma de decisiones clínicas en un entorno seguro.</p></div></div>
+</section>
+
+<!-- ======================= 2 ======================= -->
+<section class="capitulo" id="c2">
+  <div class="cab-capitulo"><span class="num">02</span><div><h2>Antes de empezar</h2><p>Requisitos, cómo abrir el juego e inicio de sesión</p></div></div>
+
+  <h3>Requisitos de la computadora</h3>
+  <table>
+    <thead><tr><th style="width:32%">Elemento</th><th>Mínimo recomendado</th></tr></thead>
+    <tbody>
+      <tr><td>Sistema operativo</td><td>Windows 10 u 11 de 64 bits</td></tr>
+      <tr><td>Memoria</td><td>8 GB de RAM</td></tr>
+      <tr><td>Tarjeta gráfica</td><td>Compatible con DirectX 11</td></tr>
+      <tr><td>Periféricos</td><td>Teclado, mouse y audífonos o parlantes (los diálogos tienen voz)</td></tr>
+      <tr><td>Internet</td><td>Recomendado. Sin conexión también funciona (ver el capítulo 8)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Abrir el simulador</h3>
+  <div class="pasos">
+    <div class="paso"><b class="t">Ubica la carpeta del juego</b><p>En las computadoras del laboratorio está en el escritorio. En otra computadora, usa la carpeta que te indique el docente.</p></div>
+    <div class="paso"><b class="t">Abre el ejecutable</b><p>Haz doble clic en <code>CamaraHesel.exe</code>. La primera vez Windows puede tardar unos segundos.</p></div>
+    <div class="paso"><b class="t">Inicia sesión</b><p>Escribe tu usuario o correo de la UTPL y tu contraseña de siempre, y pulsa <strong>Iniciar sesión</strong>.</p></div>
+  </div>
+
+  <div class="columnas" style="align-items:center">
+  <figure style="margin:0"><img src="../img/juego_login.jpg" alt=""><figcaption><b>Figura 1.</b> Pantalla de inicio de sesión.</figcaption></figure>
+  <div class="aviso consejo"><span class="ico">✓</span><div><b class="t">Tu contraseña está segura</b><p>El simulador la usa solo para validar tu cuenta con la UTPL y no la guarda en la computadora. Puedes escribir el usuario con o sin <code>@utpl.edu.ec</code>.</p></div></div>
+  </div>
+</section>
+
+<!-- ======================= 3 ======================= -->
+<section class="capitulo" id="c3">
+  <div class="cab-capitulo"><span class="num">03</span><div><h2>Controles</h2><p>Teclado y mouse</p></div></div>
+
+  <p>El personaje se maneja con el teclado y la vista con el mouse. Durante la entrevista solo necesitas el mouse para elegir respuestas.</p>
+
+  <table>
+    <thead><tr><th style="width:45%">Acción</th><th>Control</th></tr></thead>
+    <tbody>
+      <tr><td>Avanzar / retroceder</td><td><kbd>W</kbd> / <kbd>S</kbd></td></tr>
+      <tr><td>Girar</td><td><kbd>A</kbd> / <kbd>D</kbd></td></tr>
+      <tr><td>Correr (solo hacia adelante)</td><td><kbd>Shift</kbd> + <kbd>W</kbd></td></tr>
+      <tr><td>Mirar alrededor</td><td>Mover el <strong>mouse</strong></td></tr>
+      <tr><td>Interactuar: abrir puertas, iniciar la simulación</td><td><kbd>E</kbd></td></tr>
+      <tr><td>Saltar el recorrido de bienvenida</td><td><kbd>Espacio</kbd></td></tr>
+      <tr><td>Elegir respuestas y botones</td><td><strong>Clic</strong> izquierdo</td></tr>
+      <tr><td>Mostrar de inmediato el texto completo de un diálogo</td><td><strong>Clic</strong>, <kbd>Espacio</kbd> o <kbd>Enter</kbd></td></tr>
+    </tbody>
+  </table>
+
+  <div class="tarjetas dos">
+    <div class="tarjeta"><div class="eti">Movimiento</div><h4>Teclado</h4><p><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> para moverte, <kbd>Shift</kbd> para correr y <kbd>E</kbd> para interactuar con lo que tienes delante.</p></div>
+    <div class="tarjeta"><div class="eti">Cámara</div><h4>Mouse</h4><p>La cámara sigue a tu personaje y evita atravesar paredes. Mientras recorres el edificio el cursor queda oculto.</p></div>
+  </div>
+
+  <div class="aviso info"><span class="ico">i</span><div><p>Los pasos suenan distinto según el suelo que pisas, y al correr se oyen más espaciados.</p></div></div>
+</section>
+
+<!-- ======================= 4 ======================= -->
+<section class="capitulo" id="c4">
+  <div class="cab-capitulo"><span class="num">04</span><div><h2>El recorrido por el laboratorio</h2><p>Bienvenida, tutorial y salas del edificio</p></div></div>
+
+  <p>Al entrar, el simulador muestra un recorrido de bienvenida por el laboratorio. Puedes verlo completo o saltarlo con <kbd>Espacio</kbd>.</p>
+
+  <div class="dos-fig">
+    <figure><img src="../img/juego_recorrido.jpg" alt=""><figcaption><b>Figura 2.</b> Recorrido de bienvenida.</figcaption></figure>
+    <figure><img src="../img/juego_inicio.jpg" alt=""><figcaption><b>Figura 3.</b> Entrada del edificio y pilar dorado.</figcaption></figure>
+  </div>
+
+  <p>Después controlas a tu personaje en la entrada del edificio. Camina hacia el <strong>pilar dorado</strong> para empezar el tutorial: puedes entrar en él desde cualquier lado.</p>
+
+  <h3>Qué encontrarás en el edificio</h3>
+  <div class="tarjetas">
+    <div class="tarjeta"><div class="eti">Puertas</div><h4>Se abren con <kbd>E</kbd></h4><p>Acércate de frente hasta que aparezca <strong>[E]</strong>. Las puertas se abren hacia el lado contrario a ti.</p></div>
+    <div class="tarjeta"><div class="eti">Letreros</div><h4>Información de cada sala</h4><p>Aparecen al acercarte y se ocultan solos al alejarte. No detienen el juego.</p></div>
+    <div class="tarjeta"><div class="eti">Observación</div><h4>Detrás del vidrio</h4><p>En la sala de observación están las personas que miran la entrevista.</p></div>
+  </div>
+
+  <figure class="chica"><img src="../img/juego_info.jpg" alt=""><figcaption><b>Figura 4.</b> Letrero flotante con la descripción de una sala.</figcaption></figure>
+
+  <p>Todo el edificio se puede recorrer, incluidas la escalera y la planta alta. Si alguna vez caes fuera del edificio, el personaje vuelve solo al último punto seguro.</p>
+</section>
+
+<!-- ======================= 5 ======================= -->
+<section class="capitulo" id="c5">
+  <div class="cab-capitulo"><span class="num">05</span><div><h2>Iniciar la simulación</h2><p>Llegar a la Cámara de Gesell y conocer el caso</p></div></div>
+
+  <div class="pasos">
+    <div class="paso"><b class="t">Ve a la Cámara de Gesell</b><p>Al acercarte aparece el letrero <strong>«Iniciar simulación»</strong>.</p></div>
+    <div class="paso"><b class="t">Empieza</b><p>Presiona <kbd>E</kbd> o haz clic en <strong>Empezar</strong>.</p></div>
+    <div class="paso"><b class="t">Lee la presentación</b><p>Conoce el caso y al paciente. Cuando termines, pulsa <strong>Aceptar</strong>.</p></div>
+  </div>
+
+  <div class="dos-fig">
+    <figure><img src="../img/juego_letrero.jpg" alt=""><figcaption><b>Figura 5.</b> Letrero «Iniciar simulación».</figcaption></figure>
+    <figure><img src="../img/juego_intro.jpg" alt=""><figcaption><b>Figura 6.</b> Presentación del caso.</figcaption></figure>
+  </div>
+
+  <p>El simulador elige uno de los casos clínicos disponibles. Si repites con <strong>Volver a intentarlo</strong>, juegas el mismo caso.</p>
+
+  <div class="aviso cuidado"><span class="ico">!</span><div><b class="t">«Modo sin conexión» o «Servidor de respaldo»</b><p>Si aparece este aviso arriba, el servidor principal no respondió y el simulador usa una copia del caso. Puedes jugar con normalidad: tu nota se guarda igual y se envía cuando vuelva la conexión.</p></div></div>
+</section>
+
+<!-- ======================= 6 ======================= -->
+<section class="capitulo" id="c6">
+  <div class="cab-capitulo"><span class="num">06</span><div><h2>La entrevista en tres sesiones</h2><p>Diálogos, decisiones del terapeuta y evaluación</p></div></div>
+
+  <h3>Sesión 1 · Entrevista inicial</h3>
+  <p>Los diálogos aparecen sobre el personaje que habla: el terapeuta o el paciente. Escucha el audio y lee con atención.</p>
+
+  <figure class="chica"><img src="../img/juego_dialogo.jpg" alt=""><figcaption><b>Figura 7.</b> Diálogo durante la entrevista.</figcaption></figure>
+
+  <ul>
+    <li>Algunos diálogos avanzan solos. Si aparece el botón <strong>Siguiente</strong>, ese diálogo es <strong>importante</strong>: léelo antes de seguir.</li>
+    <li>El aviso <strong>«¡Atención!»</strong> marca un momento clave de la entrevista.</li>
+    <li>Antes de empezar, firmas el <strong>consentimiento informado</strong> dibujando tu firma con el mouse.</li>
+    <li>En varios momentos decides qué hace el terapeuta, por ejemplo dónde debe sentarse el paciente.</li>
+  </ul>
+
+  <figure class="chica"><img src="../img/juego_pregunta.jpg" alt=""><figcaption><b>Figura 8.</b> Pregunta con cuatro opciones.</figcaption></figure>
+
+  <div class="tarjetas dos">
+    <div class="tarjeta" style="border-top-color:#1f8a5b"><div class="eti" style="color:#1f8a5b">Respuesta correcta</div><h4>Ves por qué y continúas</h4><p>La retroalimentación explica la decisión y la entrevista sigue.</p></div>
+    <div class="tarjeta" style="border-top-color:#b23a3a"><div class="eti" style="color:#b23a3a">Respuesta incorrecta</div><h4>Retroalimentación y nuevo intento</h4><p>Puedes volver a intentarlo, pero <strong>cada error resta puntos</strong>.</p></div>
+  </div>
+
+  <h4>La ficha de criterios DSM-5-TR</h4>
+  <p>Al final de la sesión marcas los síntomas que el paciente manifestó y escribes cuántos criterios cumple. Después verás, criterio por criterio, qué dijo (o no dijo) el paciente.</p>
+
+  <h3>Sesión 2 · Aplicación de reactivos</h3>
+  <p>El paciente responde el <strong>Inventario de Depresión de Beck (BDI-II)</strong>. Tu tarea es <strong>sumar el puntaje</strong>: son 21 ítems y cada uno vale de 0 a 3 puntos.</p>
+
+  <h3>Sesión 3 · Devolución</h3>
+  <div class="pasos">
+    <div class="paso"><b class="t">Elige la categoría de depresión según el puntaje de Beck</b>
+      <table class="simple" style="margin-top:2mm">
+        <thead><tr><th>Puntaje</th><th>Categoría</th></tr></thead>
+        <tbody>
+          <tr><td>0 – 13</td><td><span class="chip verde">Mínima</span></td></tr>
+          <tr><td>14 – 19</td><td><span class="chip">Leve</span></td></tr>
+          <tr><td>20 – 28</td><td><span class="chip oro">Moderada</span></td></tr>
+          <tr><td>29 – 63</td><td><span class="chip rojo">Grave</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="paso"><b class="t">Elige el diagnóstico presuntivo</b><p>Integra lo que registraste en la ficha DSM con el resultado del inventario de Beck.</p></div>
+    <div class="paso"><b class="t">Cierre</b><p>El terapeuta cierra la entrevista con el paciente.</p></div>
+  </div>
+
+  <div class="aviso info"><span class="ico">i</span><div><b class="t">Puedes pausar entre sesiones</b><p>Al terminar la sesión 1 o la 2 eliges <strong>Continuar</strong> o <strong>Enviar y salir</strong>. Con «Enviar y salir» tu avance se guarda como <em>parcial</em>.</p></div></div>
+</section>
+
+<!-- ======================= 7 ======================= -->
+<section class="capitulo" id="c7">
+  <div class="cab-capitulo"><span class="num">07</span><div><h2>Tu resultado</h2><p>Nota, desglose por criterio y nuevos intentos</p></div></div>
+
+  <p>Al terminar el caso ves tu <strong>nota sobre 10</strong>. Apruebas con <strong>7 o más</strong>.</p>
+
+  <figure class="media"><img src="../img/juego_resultado.jpg" alt=""><figcaption><b>Figura 9.</b> Pantalla de resultado con el desglose por criterio.</figcaption></figure>
+
+  <table>
+    <thead><tr><th style="width:30%">Criterio</th><th>Qué se evalúa</th></tr></thead>
+    <tbody>
+      <tr><td>Preguntas de la entrevista</td><td>Las decisiones del terapeuta en las tres sesiones</td></tr>
+      <tr><td>Ficha DSM</td><td>Los criterios marcados y el número de criterios que cumple el paciente</td></tr>
+      <tr><td>Inventario de Beck</td><td>La suma correcta del puntaje</td></tr>
+      <tr><td>Categoría de depresión</td><td>La categoría que corresponde al puntaje</td></tr>
+      <tr><td>Diagnóstico</td><td>El diagnóstico presuntivo elegido</td></tr>
+    </tbody>
+  </table>
+
+  <p>Cada criterio tiene una barra de color y una retroalimentación: <span class="chip verde">verde</span> bien, <span class="chip oro">amarillo</span> a medias y <span class="chip rojo">rojo</span> por mejorar.</p>
+
+  <div class="tarjetas dos">
+    <div class="tarjeta"><div class="eti">Botón</div><h4>Volver a intentarlo</h4><p>Repites <strong>el mismo caso</strong> desde la sesión 1. Cada intento se guarda por separado.</p></div>
+    <div class="tarjeta"><div class="eti">Botón</div><h4>Finalizar juego</h4><p>Vuelves a la pantalla de inicio de sesión, lista para el siguiente estudiante.</p></div>
+  </div>
+
+  <div class="aviso consejo"><span class="ico">✓</span><div><p>Tu intento (nota, fecha y respuestas) queda guardado para el docente, incluso si jugaste sin conexión.</p></div></div>
+</section>
+
+<!-- ======================= 8 ======================= -->
+<section class="capitulo" id="c8">
+  <div class="cab-capitulo"><span class="num">08</span><div><h2>Solución de problemas</h2><p>Qué hacer si algo no funciona</p></div></div>
+
+  <table>
+    <thead><tr><th style="width:34%">Qué pasa</th><th>Qué hacer</th></tr></thead>
+    <tbody>
+      <tr><td>No puedo iniciar sesión</td><td>Revisa tu usuario y contraseña de la UTPL. Si siguen fallando, avisa al docente: puede ser el servidor de la universidad.</td></tr>
+      <tr><td>Sale «Modo sin conexión»</td><td>Juega con normalidad. Tu nota se guarda en la computadora y se envía cuando vuelva internet.</td></tr>
+      <tr><td>Los diálogos no cargan</td><td>Pulsa <strong>Reintentar</strong>. Si no funciona, avisa al docente.</td></tr>
+      <tr><td>No se abre una puerta</td><td>Acércate más y mírala de frente: debe aparecer <strong>[E]</strong> en pantalla.</td></tr>
+      <tr><td>El personaje se quedó atascado</td><td>Retrocede con <kbd>S</kbd> y gira. Si cae fuera del edificio, vuelve solo al último punto seguro.</td></tr>
+      <tr><td>No escucho los diálogos</td><td>Revisa el volumen de Windows y conecta los audífonos <em>antes</em> de abrir el simulador.</td></tr>
+      <tr><td>Me equivoqué y quiero repetir</td><td>Termina el caso y pulsa <strong>Volver a intentarlo</strong>.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="aviso peligro"><span class="ico">!</span><div><b class="t">Antes de avisar al docente</b><p>Anota qué estabas haciendo y, si puedes, toma una captura de pantalla con <kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>. Eso ayuda a encontrar el problema más rápido.</p></div></div>
+</section>
+
+<!-- ======================= 9 ======================= -->
+<section class="capitulo" id="c9">
+  <div class="cab-capitulo"><span class="num">09</span><div><h2>Recomendaciones y preguntas frecuentes</h2><p>Para sacarle el mayor provecho</p></div></div>
+
+  <h3>Recomendaciones</h3>
+  <div class="tarjetas dos">
+    <div class="tarjeta"><div class="eti">Audio</div><h4>Usa audífonos</h4><p>Los diálogos tienen voz y el tono del paciente también aporta información.</p></div>
+    <div class="tarjeta"><div class="eti">Lectura</div><h4>No te apresures</h4><p>En los diálogos <strong>importantes</strong> están los síntomas que vas a necesitar en la ficha DSM.</p></div>
+    <div class="tarjeta"><div class="eti">Notas</div><h4>Registra los síntomas</h4><p>Durante la sesión 1 anota ánimo, interés, sueño, apetito, energía, culpa, concentración e ideas de muerte.</p></div>
+    <div class="tarjeta"><div class="eti">Beck</div><h4>Suma con cuidado</h4><p>Revisa los 21 ítems antes de confirmar: un punto de diferencia puede cambiar la categoría.</p></div>
+  </div>
+
+  <h3>Preguntas frecuentes</h3>
+  <h4>¿Puedo jugar desde mi casa?</h4>
+  <p>Sí, si el docente te entrega la carpeta del simulador. Necesitas una computadora con los requisitos del capítulo 2 y tu cuenta de la UTPL.</p>
+  <h4>¿Se guarda mi intento si cierro el juego a la mitad?</h4>
+  <p>Se guarda lo que enviaste con <strong>Enviar y salir</strong> al final de una sesión. Si cierras la ventana sin hacerlo, ese intento queda incompleto.</p>
+  <h4>¿Cuántas veces puedo intentarlo?</h4>
+  <p>Las que necesites. Cada intento se registra por separado y el docente puede ver tu progreso.</p>
+  <h4>¿Quién ve mis resultados?</h4>
+  <p>Tu docente. Los intentos se guardan con tu usuario y nombre; nunca se guarda tu contraseña.</p>
+
+  <div class="fin"><div class="linea"></div>Simulador de la Cámara de Gesell · XRLab UTPL<br>Manual de usuario · versión 1.0 · enero de 2027</div>
+</section>
+
+</body>
+</html>
