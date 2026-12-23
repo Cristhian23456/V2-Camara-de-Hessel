@@ -106,6 +106,13 @@ class Importador(unittest.TestCase):
             tienePregunta=True, preguntaId="x", pregunta=pregunta(d)["pregunta"])))
         self.assertIn("no se llega", con(lambda d: d.update(Inicial=d["Inicial"][:10])))
 
+    def test_sube_el_bloque_caso_como_texto(self):
+        db = BaseFalsa()
+        datos = leer(4)
+        d, p, _, _ = imp.convertir(4, datos)
+        imp.subir(db, 4, d, p, datos["caso"])
+        self.assertEqual(json.loads(db.docs["casos/caso4"]["paqueteJson"]), datos["caso"])
+
     def test_conserva_los_espacios_de_las_respuestas(self):
         _, preguntas, _, _ = imp.convertir(4, leer(4))
         textos = [r["respuesta"] for p in preguntas.values() for r in p["respuestas"]]

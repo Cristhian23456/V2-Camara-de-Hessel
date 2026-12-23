@@ -82,7 +82,9 @@ public class VistaFicha : MonoBehaviour
     /// <summary>Textos de retroalimentación de la ficha DSM según el caso.</summary>
     public string[] ObtenerTextosFicha(int nroCaso, bool[] respuestasCorrectas)
     {
-        string[] textos = nroCaso == 1 ? FichaC1 : nroCaso == 4 ? FichaC4 : null;
+        // E2 (#66): la retroalimentación de cada criterio sale del paquete; FichaC1/FichaC4 quedan de respaldo
+        string[] paquete = CasoEnJuego.Id == nroCaso ? CasoEnJuego.Paquete.fichaDSM.retroalimentacion : null;
+        string[] textos = paquete != null && paquete.Length > 0 ? paquete : nroCaso == 1 ? FichaC1 : nroCaso == 4 ? FichaC4 : null;
         if (textos != null && textos.Length >= respuestasCorrectas.Length) return textos;
 
         // Caso sin ficha propia: texto genérico a partir de las respuestas correctas

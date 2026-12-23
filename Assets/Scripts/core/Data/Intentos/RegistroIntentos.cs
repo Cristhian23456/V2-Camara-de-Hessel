@@ -205,7 +205,7 @@ public static class RegistroIntentos
         var lista = LeerTodos();
         return lista.intentos.FindAll(x => !x.enviado && !x.rechazado && x.estado != IntentoRegistro.EN_CURSO
                                            && x.modo != MODO_DESARROLLADOR
-                                           && !string.IsNullOrEmpty(x.usuario) && (x.caso == 1 || x.caso == 4));
+                                           && !string.IsNullOrEmpty(x.usuario) && x.caso > 0);
     }
 
     // Escribe en un temporal y luego reemplaza, para no dejar el archivo a medias si el juego se cierra.

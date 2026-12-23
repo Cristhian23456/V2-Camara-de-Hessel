@@ -4,17 +4,6 @@ using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
 
-[System.Serializable]
-public class CasoConfig
-{
-    public int nroCaso;
-    public string terapeutaObjectName = "TerapeutaC1";
-    public string pacienteObjectName = "PacienteC1";
-    public int counterAtencion = 16;
-    public GameObject personajeLlorando;
-    public GameObject personajeNormal;
-}
-
 public class DialogosManager : MonoBehaviour
 {
     [SerializeField]
@@ -129,14 +118,8 @@ public class DialogosManager : MonoBehaviour
     private Button btnReintentar;
     private string errorCargaPendiente;
 
-    [Header("Configuración de Casos Unificada")]
-    [SerializeField]
-    private List<CasoConfig> casoConfigs = new List<CasoConfig>();
-    private Dictionary<int, CasoConfig> casoConfigsDict = new Dictionary<int, CasoConfig>();
-
     void Start()
     {
-        InitializeCasoConfigs();
         ResolveMissingReferences();
 
         // Deactivate loading panel on scene startup only if we are NOT loading history
@@ -176,24 +159,6 @@ public class DialogosManager : MonoBehaviour
         }
         if (dialagoPaciente != null) dialagoPaciente.SetActive(false);
         if (dialagoPsicologo != null) dialagoPsicologo.SetActive(false);
-    }
-
-    private void InitializeCasoConfigs()
-    {
-        if (casoConfigs.Count == 0)
-        {
-            casoConfigs.Add(new CasoConfig { nroCaso = 1, terapeutaObjectName = "TerapeutaC1", pacienteObjectName = "PacienteC1", counterAtencion = 16 });
-            casoConfigs.Add(new CasoConfig { nroCaso = 4, terapeutaObjectName = "TerapeutaC4", pacienteObjectName = "PacienteC4", counterAtencion = 27 });
-        }
-
-        casoConfigsDict.Clear();
-        foreach (var config in casoConfigs)
-        {
-            if (config != null && !casoConfigsDict.ContainsKey(config.nroCaso))
-            {
-                casoConfigsDict.Add(config.nroCaso, config);
-            }
-        }
     }
 
     private void ResolveMissingReferences()
@@ -367,62 +332,22 @@ public class DialogosManager : MonoBehaviour
 
     public void activaPersonajes()
     {
-        int caso = apiManager.getNroCaso();
-        CaseSetupSO setup = apiManager.GetCaseSetup(caso);
+        // E2 (#66): el terapeuta y el paciente del caso salen del paquete (caso.escena)
+        PaqueteCaso.DatosEscena escena = CasoEnJuego.Paquete.escena;
+        GameObject tcObj = escena != null && !string.IsNullOrEmpty(escena.terapeuta) ? GameObject.Find(escena.terapeuta) : null;
+        GameObject pcObj = escena != null && !string.IsNullOrEmpty(escena.paciente) ? GameObject.Find(escena.paciente) : null;
+        if (tcObj == null || pcObj == null)
+            Debug.LogError($"[DialogosManager] No se encontró en la escena el terapeuta '{escena?.terapeuta}' o el paciente '{escena?.paciente}' del caso {CasoEnJuego.Id}.");
 
-        if (setup != null)
+        if (tcObj != null)
         {
-            GameObject tcObj = GameObject.Find(setup.terapeutaObjectName);
-            GameObject pcObj = GameObject.Find(setup.pacienteObjectName);
-
-            if (tcObj != null)
-            {
-                animDoctor = tcObj.GetComponent<Animator>();
-                gameObjectPiscolog = tcObj;
-            }
-            if (pcObj != null)
-            {
-                animPaciente = pcObj.GetComponent<Animator>();
-                gameObjectPaciente = pcObj;
-            }
+            animDoctor = tcObj.GetComponent<Animator>();
+            gameObjectPiscolog = tcObj;
         }
-        else if (casoConfigsDict.TryGetValue(caso, out CasoConfig config))
+        if (pcObj != null)
         {
-            GameObject tcObj = GameObject.Find(config.terapeutaObjectName);
-            GameObject pcObj = GameObject.Find(config.pacienteObjectName);
-
-            if (tcObj != null)
-            {
-                animDoctor = tcObj.GetComponent<Animator>();
-                gameObjectPiscolog = tcObj;
-            }
-            if (pcObj != null)
-            {
-                animPaciente = pcObj.GetComponent<Animator>();
-                gameObjectPaciente = pcObj;
-            }
-        }
-        else
-        {
-            // Fallback legacy
-            if (caso == 1)
-            {
-                tc1 = GameObject.Find("TerapeutaC1");
-                pc1 = GameObject.Find("PacienteC1");
-                animDoctor = tc1 != null ? tc1.GetComponent<Animator>() : null;
-                animPaciente = pc1 != null ? pc1.GetComponent<Animator>() : null;
-                gameObjectPaciente = pc1;
-                gameObjectPiscolog = tc1;
-            }
-            else if (caso == 4)
-            {
-                tc4 = GameObject.Find("TerapeutaC4");
-                pc4 = GameObject.Find("PacienteC4");
-                animDoctor = tc4 != null ? tc4.GetComponent<Animator>() : null;
-                animPaciente = pc4 != null ? pc4.GetComponent<Animator>() : null;
-                gameObjectPaciente = pc4;
-                gameObjectPiscolog = tc4;
-            }
+            animPaciente = pcObj.GetComponent<Animator>();
+            gameObjectPaciente = pcObj;
         }
 
         lipPsicologo = ConfigureLipSync(gameObjectPiscolog);
@@ -559,24 +484,10 @@ public class DialogosManager : MonoBehaviour
 
     private void ToggleLlorando(bool llorando)
     {
-        int caso = apiManager.getNroCaso();
-        GameObject llorandoObj = null;
-        GameObject normalObj = null;
-
-        CaseSetupSO setup = apiManager.GetCaseSetup(caso);
-        if (setup != null)
-        {
-            llorandoObj = setup.personajeLlorando;
-            normalObj = setup.personajeNormal;
-        }
-        else if (casoConfigsDict.TryGetValue(caso, out CasoConfig config))
-        {
-            llorandoObj = config.personajeLlorando;
-            normalObj = config.personajeNormal;
-        }
-
-        if (llorandoObj == null) llorandoObj = personajeC4Llorando;
-        if (normalObj == null) normalObj = personajeC4;
+        // El llanto solo existe en la escena del caso 4 (personajeC4Llorando)
+        if (!CasoEnJuego.Paquete.eventos.llanto.Existe || !CasoEnJuego.UsaEscenaCaso4) return;
+        GameObject llorandoObj = personajeC4Llorando;
+        GameObject normalObj = personajeC4;
 
         if (llorandoObj != null) llorandoObj.SetActive(llorando);
         if (normalObj != null) normalObj.SetActive(!llorando);
@@ -617,7 +528,7 @@ public class DialogosManager : MonoBehaviour
     {
         yield return EscribirConEfecto(txt, texto, segundosPorCaracterDialogo);
 
-        if (texto == "Gracias, doctor. A veces siento que no puedo controlar estos pensamientos y emociones, los cuales me hacen sentir sumamente desanimada.")
+        if (CasoEnJuego.CoincideRespuesta(CasoEnJuego.Paquete.eventos.llanto.textoQueLoInicia, texto))
         {
             ToggleLlorando(true);
         }
@@ -705,38 +616,23 @@ public class DialogosManager : MonoBehaviour
 
     private bool HandleSpecialDialogueEvents()
     {
-        int caso = apiManager.getNroCaso();
-        int counterAtencion = 16;
-        CaseSetupSO setup = apiManager.GetCaseSetup(caso);
-        if (setup != null)
-        {
-            counterAtencion = setup.counterAtencion;
-        }
-        else if (casoConfigsDict.TryGetValue(caso, out CasoConfig config))
-        {
-            counterAtencion = config.counterAtencion;
-        }
-        else
-        {
-            counterAtencion = (caso == 1) ? 16 : 27;
-        }
-
-        if (fase == "Inicial" && contador == counterAtencion)
+        // E2 (#66): las posiciones de los eventos salen del paquete (caso.eventos)
+        if (fase == "Inicial" && contador == CasoEnJuego.Evento("Inicial", "atencion"))
         {
             TriggerAttentionPoint();
             return true;
         }
-        else if (fase == "Inicial" && contador == 6)
+        else if (fase == "Inicial" && contador == CasoEnJuego.Evento("Inicial", "consentimiento"))
         {
             TriggerInformedConsent();
             return true;
         }
-        else if (fase == "Desarrollo" && contador == 1)
+        else if (fase == "Desarrollo" && contador == CasoEnJuego.Evento("Desarrollo", "pacienteSeSienta"))
         {
             TriggerSitDownIntro();
             return true;
         }
-        else if (fase == "Desarrollo" && contador == 8)
+        else if (fase == "Desarrollo" && contador == CasoEnJuego.Evento("Desarrollo", "aplicarTest"))
         {
             TriggerTestExecution();
             return true;
@@ -820,7 +716,7 @@ public class DialogosManager : MonoBehaviour
 
     private void AdvanceToNextDialogue()
     {
-        if (fase == "Final" && contador == 1)
+        if (fase == "Final" && contador == CasoEnJuego.Evento("Final", "pacienteSeSienta"))
         {
             if (animDoctor != null) animDoctor.SetBool("sentarse", true);
             if (animPaciente != null) animPaciente.SetBool("sentarse", true);
@@ -970,7 +866,7 @@ public class DialogosManager : MonoBehaviour
         else
         {
             funcionAceptarEvaluacion();
-            if (id == "8YLueiNVSGXZ9LBFzS6r")
+            if (CasoEnJuego.CoincideRespuesta(CasoEnJuego.Paquete.eventos.sentarseTrasPregunta.preguntaId, id))
             {
                 if (animDoctor != null) animDoctor.SetBool("sentarse", true);
                 if (animPaciente != null) animPaciente.SetBool("sentarse", true);
@@ -978,7 +874,7 @@ public class DialogosManager : MonoBehaviour
                 parado = false;
                 manejadorCamara.cambiarPosiciones(parado);
             }
-            else if (id == "OWCRdkqf2t37Y4hrXtXl")
+            else if (CasoEnJuego.CoincideRespuesta(CasoEnJuego.Paquete.eventos.llanto.preguntaId, id))
             {
                 ToggleLlorando(false);
                 if (animPaciente != null)
@@ -989,14 +885,14 @@ public class DialogosManager : MonoBehaviour
             }
         }
 
-        if (respuesta == "Frente al terapeuta")
+        if (CasoEnJuego.CoincideRespuesta(CasoEnJuego.Paquete.eventos.sentarseTrasPregunta.respuesta, respuesta))
         {
             if (animDoctor != null) animDoctor.SetBool("sentarse", true);
             if (animPaciente != null) animPaciente.SetBool("sentarse", true);
             parado = false;
             manejadorCamara.cambiarPosiciones(parado);
         }
-        else if (respuesta == "Dar contención emocional a la paciente ")
+        else if (CasoEnJuego.CoincideRespuesta(CasoEnJuego.Paquete.eventos.llanto.respuestaQueLoDetiene, respuesta))
         {
             ToggleLlorando(false);
             if (animPaciente != null)

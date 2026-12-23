@@ -36559,7 +36559,6 @@ MonoBehaviour:
   tc1: {fileID: 0}
   tc4: {fileID: 0}
   panelLoading: {fileID: 0}
-  casoConfigs: []
   catalogoAudios: {fileID: 11400000, guid: 085a0428d2754c01af09f1243f360d20, type: 2}
 --- !u!4 &1254019940
 Transform:
@@ -40821,7 +40820,6 @@ MonoBehaviour:
   - {fileID: 338385629}
   - {fileID: 1778988348}
   - {fileID: 1256424831}
-  casoSetups: []
   timeoutSegundos: 60
   maxIntentos: 3
   esperaInicialSegundos: 2

@@ -20,10 +20,6 @@ public class ApiManager : MonoBehaviour
     [SerializeField]
     private GameObject [] personajesCasos;
 
-    [Header("Configuraciones de Casos Unificadas")]
-    [SerializeField]
-    private List<CaseSetupSO> casoSetups = new List<CaseSetupSO>();
-    private Dictionary<int, CaseSetupSO> casoSetupsDict = new Dictionary<int, CaseSetupSO>();
 
     [Header("Red: tolerancia a fallos")]
     [Tooltip("Segundos máximos por petición. Render (plan gratuito) puede tardar ~50 s en despertar.")]
@@ -39,31 +35,7 @@ public class ApiManager : MonoBehaviour
 
     private void Awake()
     {
-        InitializeCaseSetups();
     }
-
-    private void InitializeCaseSetups()
-    {
-        casoSetupsDict.Clear();
-        foreach (var setup in casoSetups)
-        {
-            if (setup != null && !casoSetupsDict.ContainsKey(setup.nroCaso))
-            {
-                casoSetupsDict.Add(setup.nroCaso, setup);
-            }
-        }
-    }
-
-    public CaseSetupSO GetCaseSetup(int caso)
-    {
-        if (casoSetupsDict.Count == 0) InitializeCaseSetups();
-        if (casoSetupsDict.TryGetValue(caso, out CaseSetupSO setup))
-        {
-            return setup;
-        }
-        return null;
-    }
-
 
     // Evento para indicar que los diálogos se han cargado fase inicial
     public event Action<List<Dialogos>> DialogosCargadosEvent;
@@ -88,9 +60,11 @@ public class ApiManager : MonoBehaviour
     {
         // Consumimos la api de manera diferida para acelerar la carga del juego
         // B19: "Volver a intentarlo" repite el mismo caso; si no, se sortea entre 1 y 4.
+        // E2 (#66): el caso sale de los paquetes disponibles (StreamingAssets/Respaldo/casoN.json),
+        // no de un sorteo entre 1 y 4. B19: "Volver a intentarlo" repite el mismo caso.
         int casoRepetido = SesionSimulacion.TomarCasoPendiente();
-        nroCaso = casoRepetido != 0 ? casoRepetido : (new System.Random().Next(2) == 0 ? 1 : 4);
-        Debug.Log((casoRepetido != 0 ? "Número de caso repetido: " : "Número de caso generado (Diferido): ") + nroCaso);
+        nroCaso = CasoEnJuego.Elegir(casoRepetido);
+        Debug.Log((casoRepetido != 0 ? "Número de caso repetido: " : "Caso elegido entre los disponibles: ") + nroCaso);
 
         if (personajesCasos == null || personajesCasos.Length < 4)
         {
@@ -98,20 +72,11 @@ public class ApiManager : MonoBehaviour
             return;
         }
 
-        if (nroCaso == 1)
-        {
-            personajesCasos[0].SetActive(true);
-            personajesCasos[1].SetActive(true);
-            personajesCasos[2].SetActive(false);
-            personajesCasos[3].SetActive(false);
-        }
-        else if (nroCaso == 4)
-        {
-            personajesCasos[0].SetActive(false);
-            personajesCasos[1].SetActive(false);
-            personajesCasos[2].SetActive(true);
-            personajesCasos[3].SetActive(true);
-        }
+        // Se activan los personajes que indica el paquete (caso.escena.personajesCasos)
+        int[] activos = CasoEnJuego.Paquete.escena.personajesCasos;
+        if (activos == null || activos.Length == 0) activos = CasoEnJuego.UsaEscenaCaso4 ? new[] { 2, 3 } : new[] { 0, 1 };
+        for (int i = 0; i < personajesCasos.Length; i++)
+            if (personajesCasos[i] != null) personajesCasos[i].SetActive(System.Array.IndexOf(activos, i) >= 0);
     }
 
     public void CargarRecursosCaso()
@@ -178,6 +143,8 @@ public class ApiManager : MonoBehaviour
 
         if (contenido.Exito)
         {
+            // E2 (#66): si Firebase trae el bloque "caso" del paquete, manda sobre el local
+            if (!string.IsNullOrEmpty(contenido.PaqueteJson)) CasoEnJuego.ActualizarDesdeJson(contenido.PaqueteJson, "Firebase");
             EntregarInicial(contenido.Inicial);
             EntregarDesarrollo(contenido.Desarrollo);
             EntregarFinal(contenido.Final);

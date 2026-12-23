@@ -28,6 +28,8 @@ public class FirebaseClient
         public List<Dialogos> Inicial;
         public List<Dialogos> Desarrollo;
         public List<Dialogos> Final;
+        /// <summary>Bloque "caso" del paquete (E2), si el importador lo subió; si no, null.</summary>
+        public string PaqueteJson;
     }
 
     private const string LogTag = "[Firebase]";
@@ -75,6 +77,28 @@ public class FirebaseClient
         paso = new Resultado();
         yield return LeerColeccion("casos/caso" + caso + "/preguntas", preguntas, paso);
         if (!paso.Exito) { salida.MensajeUsuario = paso.MensajeUsuario; yield break; }
+
+        // E2 (#66): el bloque "caso" del paquete va como texto en casos/casoN.paqueteJson (opcional).
+        var docCaso = new Resultado();
+        yield return Enviar(() => Autorizar(UnityWebRequest.Get(Documentos + "casos/caso" + caso)), "leer el paquete del caso", docCaso);
+        if (docCaso.Exito)
+        {
+            try
+            {
+                var doc = FirestoreJson.Parsear(docCaso.Cuerpo) as Dictionary<string, object>;
+                object campos;
+                if (doc != null && doc.TryGetValue("fields", out campos))
+                {
+                    var leido = FirestoreJson.LeerCampos(campos);
+                    string paquete = FirestoreJson.Texto(leido, "paqueteJson");
+                    if (paquete.Length > 0) salida.PaqueteJson = paquete;
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(LogTag + " No se pudo leer el paquete del caso " + caso + ": " + e.Message);
+            }
+        }
 
         string error = Armar(caso, dialogos, preguntas, salida);
         if (error != null)
