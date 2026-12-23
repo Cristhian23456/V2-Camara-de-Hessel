@@ -120,7 +120,11 @@ Un caso es un solo archivo, `casoN.json`, el **paquete de caso**. Lleva los dato
 
 ![Revisión](img/editor_revisar.png)
 
-7. **Descargar JSON** y entrega el archivo al equipo técnico, o sigue el paso 4.2.
+7. **Guardar en Firebase** (con conexión): pulsa **Firebase**, carga el `FirebaseConfig.json` que te da el equipo técnico, escribe tu correo y contraseña de docente e **Iniciar sesión**. Después, **Guardar en Firebase** reemplaza el caso en la base y el juego lo usa en la siguiente partida. Solo funciona con cuentas autorizadas (ver `docs/FIREBASE.md` → *Docentes del editor*). Con **Abrir caso desde Firebase** traes el caso que está en la base para modificarlo.
+
+![Inicio de sesión en Firebase](img/editor_firebase.png)
+
+   Sin conexión o sin cuenta: **Descargar JSON** y entrega el archivo al equipo técnico (paso 4.2).
 
 ### 4.2 Cargar el caso en el juego (equipo técnico)
 
@@ -129,7 +133,7 @@ Un caso es un solo archivo, `casoN.json`, el **paquete de caso**. Lleva los dato
 3. Subir a Firebase: `python herramientas/firebase/importar_casos.py --clave <clave.json> --casos N` (ver `docs/FIREBASE.md`).
 4. Crear su rúbrica: duplicar `RubricaCaso4.asset` como `RubricaCasoN.asset` y ajustar las retroalimentaciones.
 
-> **Límite actual:** hoy el juego solo sortea los casos 1 y 4, y algunas partes de la escena (personajes, respuestas del paciente en el cuestionario de Beck) siguen preparadas solo para esos dos. Un caso nuevo se puede escribir y validar desde ya; para jugarlo hace falta E2 (#66), que quita esa limitación.
+> **Límite actual:** el juego sortea entre los paquetes `casoN.json` que hay en `Assets/StreamingAssets/Respaldo/` (E2 · #66). Un caso que solo está en Firebase todavía no entra en el sorteo: para un caso nuevo, copia también su `casoN.json` a esa carpeta antes del build. Los personajes y las respuestas del paciente en el cuestionario de Beck siguen preparados en la escena.
 
 ### 4.3 Modificar un caso existente
 

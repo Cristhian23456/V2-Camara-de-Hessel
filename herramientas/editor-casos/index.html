@@ -53,6 +53,12 @@
   .vista .q{background:#f7f9fc;border-left:3px solid var(--dorado);padding:6px 10px;margin:6px 0}
   .vacio{color:var(--suave);font-style:italic}
   @media (max-width:700px){.respuesta{grid-template-columns:auto 1fr}}
+  dialog{border:1px solid var(--borde);border-radius:10px;padding:0;max-width:560px;width:95%}
+  dialog::backdrop{background:rgba(0,20,40,.45)}
+  dialog .tarjeta{margin:0;border:none}
+  #estadoFb{font-size:13px;opacity:.9}
+  .msg{margin:8px 0 0;font-size:14px}
+  .msg.error{color:var(--rojo)} .msg.ok{color:var(--verde)}
 </style>
 </head>
 <body>
@@ -64,10 +70,37 @@
   <div class="acciones">
     <button id="btnNuevo" title="Empezar un caso desde cero">Nuevo caso</button>
     <label class="boton" style="margin:0;color:#fff;border-color:rgba(255,255,255,.5);background:transparent">Abrir casoN.json<input id="archivo" type="file" accept=".json,application/json" hidden></label>
-    <button id="btnDescargar" class="primario">Descargar JSON</button>
+    <button id="btnDescargar">Descargar JSON</button>
+    <button id="btnFirebase" title="Iniciar sesión y abrir o guardar casos en Firebase">Firebase</button>
+    <button id="btnGuardarFb" class="primario" title="Guardar el caso en Firebase (necesita iniciar sesión)">Guardar en Firebase</button>
+    <span id="estadoFb">Sin sesión</span>
   </div>
 </header>
 <nav id="pestanas"></nav>
+<dialog id="dlgFb"><div class="tarjeta">
+  <h2>Firebase</h2>
+  <p class="ayuda">Solo pueden guardar las cuentas de docentes autorizadas (colección <code>docentes</code>, ver README). La contraseña no se guarda en este equipo.</p>
+  <h3>Proyecto</h3>
+  <div class="rejilla">
+    <div><label>projectId</label><input id="fbProyecto" type="text" autocomplete="off"></div>
+    <div><label>apiKey (clave web)</label><input id="fbClave" type="text" autocomplete="off"></div>
+  </div>
+  <p class="ayuda"><label class="boton" style="display:inline-block;margin:6px 0 0">Cargar FirebaseConfig.json<input id="fbArchivo" type="file" accept=".json" hidden></label></p>
+  <h3>Cuenta del docente</h3>
+  <div class="rejilla">
+    <div><label>Correo</label><input id="fbCorreo" type="text" autocomplete="username"></div>
+    <div><label>Contraseña</label><input id="fbPass" type="password" autocomplete="current-password"></div>
+  </div>
+  <div class="fila" style="margin-top:12px;flex-wrap:wrap">
+    <button id="fbEntrar" class="primario">Iniciar sesión</button>
+    <button id="fbSalir">Cerrar sesión</button>
+    <span style="flex:1"></span>
+    <input id="fbNumero" type="number" min="1" style="width:90px" placeholder="N.º">
+    <button id="fbAbrir">Abrir caso desde Firebase</button>
+    <button id="fbCerrar">Cerrar</button>
+  </div>
+  <p id="fbMsg" class="msg"></p>
+</div></dialog>
 <main>
   <section id="sec-datos"></section>
   <section id="sec-Inicial"></section>
@@ -432,6 +465,186 @@ $("#btnDescargar").addEventListener("click", () => {
   document.body.append(a); a.click(); a.remove();
 });
 window.addEventListener("beforeunload", e => { if (paquete) { e.preventDefault(); e.returnValue = ""; } });
+
+
+/* ---------------- Firebase (E3): sesión de docente, abrir y guardar ----------------
+   Mismo esquema que herramientas/firebase/importar_casos.py:
+     casos/casoN                 {numero, dialogos, preguntas, paqueteJson}
+     casos/casoN/dialogos/{Fase-001}
+     casos/casoN/preguntas/{preguntaId}
+   Se usa la API REST (sin librerías): Identity Toolkit para el inicio de sesión y Firestore :commit,
+   que aplica todo el lote o nada. */
+const FB = { proyecto:"", clave:"", token:"", uid:"", correo:"", expira:0 };
+const AUTH = "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=";
+function fbBase(){ return `https://firestore.googleapis.com/v1/projects/${FB.proyecto}/databases/(default)/documents`; }
+function fbNombre(ruta){ return `projects/${FB.proyecto}/databases/(default)/documents/${ruta}`; }
+function fbMsg(t, tipo=""){ const m=$("#fbMsg"); m.textContent=t; m.className="msg "+tipo; }
+function fbEstado(){
+  $("#estadoFb").textContent = FB.token ? `Sesión: ${FB.correo}` : "Sin sesión";
+}
+try { const g = JSON.parse(localStorage.getItem("editorCasos.firebase")||"{}"); FB.proyecto=g.proyecto||""; FB.clave=g.clave||""; $("#fbCorreo").value=g.correo||""; } catch(e) {}
+$("#fbProyecto").value = FB.proyecto; $("#fbClave").value = FB.clave;
+function fbRecordar(){ try { localStorage.setItem("editorCasos.firebase", JSON.stringify({proyecto:FB.proyecto, clave:FB.clave, correo:$("#fbCorreo").value.trim()})); } catch(e) {} }
+
+async function fbPedir(url, opciones={}){
+  const r = await fetch(url, {...opciones, headers:{"Content-Type":"application/json", ...(FB.token?{Authorization:"Bearer "+FB.token}:{}), ...(opciones.headers||{})}});
+  let cuerpo = {}; try { cuerpo = await r.json(); } catch(e) {}
+  return {codigo:r.status, cuerpo};
+}
+function fbError(r){ return (r.cuerpo && r.cuerpo.error && (r.cuerpo.error.message || r.cuerpo.error.status)) || ("HTTP " + r.codigo); }
+
+// Valores de JavaScript <-> formato de Firestore
+function aFs(v){
+  if (v === null || v === undefined) return {nullValue:null};
+  if (typeof v === "boolean") return {booleanValue:v};
+  if (typeof v === "number") return Number.isInteger(v) ? {integerValue:String(v)} : {doubleValue:v};
+  if (typeof v === "string") return {stringValue:v};
+  if (Array.isArray(v)) return {arrayValue:{values:v.map(aFs)}};
+  return {mapValue:{fields:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,aFs(x)]))}};
+}
+function deFs(v){
+  if (!v) return null;
+  if ("stringValue" in v) return v.stringValue;
+  if ("integerValue" in v) return Number(v.integerValue);
+  if ("doubleValue" in v) return v.doubleValue;
+  if ("booleanValue" in v) return v.booleanValue;
+  if ("nullValue" in v) return null;
+  if ("arrayValue" in v) return (v.arrayValue.values||[]).map(deFs);
+  if ("mapValue" in v) return Object.fromEntries(Object.entries(v.mapValue.fields||{}).map(([k,x])=>[k,deFs(x)]));
+  return null;
+}
+const campos = doc => Object.fromEntries(Object.entries(doc.fields||{}).map(([k,v])=>[k,deFs(v)]));
+
+/** Convierte el paquete en los documentos de Firestore, igual que convertir() de importar_casos.py. */
+function aDocumentos(){
+  renumerar();
+  const dialogos = {}, preguntas = {};
+  for (const f of FASES) paquete[f].forEach(d => {
+    const tiene = !!d.tienePregunta, pid = tiene ? (d.preguntaId||"").trim() : "";
+    dialogos[`${f}-${String(d.orden).padStart(3,"0")}`] = {fase:f, orden:d.orden, personaje:(d.personaje||"").trim(),
+      contenido:d.contenido||"", tienePregunta:tiene, preguntaId:pid, esImportante:!!d.esImportante};
+    if (tiene && d.pregunta){
+      const p = d.pregunta;
+      preguntas[pid] = {pregunta:p.pregunta, calificacion:p.calificacion||0, personajePregunta:p.personajePregunta||"",
+        tieneDialogo:!!p.tieneDialogo, srcAudio:p.srcAudio||"",
+        respuestas:(p.respuestas||[]).map(r=>({respuesta:r.respuesta||"", esCorrecta:!!r.esCorrecta, retroalimentacion:r.retroalimentacion||"", srcAudio:r.srcAudio||""}))};
+    }
+  });
+  return {dialogos, preguntas};
+}
+
+async function fbListar(ruta){
+  const ids = []; let pagina = "";
+  do {
+    const r = await fbPedir(`${fbBase()}/${ruta}?pageSize=300&mask.fieldPaths=__name__${pagina?`&pageToken=${encodeURIComponent(pagina)}`:""}`);
+    if (r.codigo === 404) break;
+    if (r.codigo !== 200) throw new Error(`No se pudo leer ${ruta}: ${fbError(r)}`);
+    (r.cuerpo.documents||[]).forEach(d => ids.push(d.name.split("/").pop()));
+    pagina = r.cuerpo.nextPageToken || "";
+  } while (pagina);
+  return ids;
+}
+async function fbDocs(ruta){
+  const docs = []; let pagina = "";
+  do {
+    const r = await fbPedir(`${fbBase()}/${ruta}?pageSize=300${pagina?`&pageToken=${encodeURIComponent(pagina)}`:""}`);
+    if (r.codigo === 404) break;
+    if (r.codigo !== 200) throw new Error(`No se pudo leer ${ruta}: ${fbError(r)}`);
+    (r.cuerpo.documents||[]).forEach(d => docs.push({id:d.name.split("/").pop(), ...campos(d)}));
+    pagina = r.cuerpo.nextPageToken || "";
+  } while (pagina);
+  return docs;
+}
+
+async function fbEntrar(){
+  FB.proyecto = $("#fbProyecto").value.trim(); FB.clave = $("#fbClave").value.trim();
+  const correo = $("#fbCorreo").value.trim(), pass = $("#fbPass").value;
+  if (!FB.proyecto || !FB.clave) return fbMsg("Falta el projectId o la apiKey.", "error");
+  if (!correo || !pass) return fbMsg("Escribe el correo y la contraseña.", "error");
+  fbRecordar(); fbMsg("Iniciando sesión…");
+  FB.token = "";
+  const r = await fbPedir(AUTH + encodeURIComponent(FB.clave), {method:"POST", body:JSON.stringify({email:correo, password:pass, returnSecureToken:true})});
+  $("#fbPass").value = "";
+  if (r.codigo !== 200) return fbMsg("No se pudo iniciar sesión: " + ({INVALID_LOGIN_CREDENTIALS:"correo o contraseña incorrectos", EMAIL_NOT_FOUND:"no existe esa cuenta", INVALID_PASSWORD:"contraseña incorrecta", USER_DISABLED:"la cuenta está desactivada"}[fbError(r).split(" ")[0]] || fbError(r)), "error");
+  FB.token = r.cuerpo.idToken; FB.uid = r.cuerpo.localId; FB.correo = r.cuerpo.email || correo;
+  FB.expira = Date.now() + (Number(r.cuerpo.expiresIn||3600) - 60) * 1000;
+  // Solo docentes autorizados: debe existir docentes/{uid} (lo crea el administrador en la consola).
+  const a = await fbPedir(`${fbBase()}/docentes/${FB.uid}`);
+  if (a.codigo !== 200){
+    FB.token = ""; fbEstado();
+    return fbMsg(`Esta cuenta no está autorizada para editar casos. Pide al administrador que cree el documento docentes/${FB.uid}.`, "error");
+  }
+  fbEstado(); fbMsg(`Sesión iniciada como ${FB.correo}.`, "ok");
+}
+function fbSesionValida(){
+  if (FB.token && Date.now() < FB.expira) return true;
+  FB.token = ""; fbEstado(); $("#dlgFb").showModal();
+  fbMsg("Inicia sesión con una cuenta de docente autorizada.", "error");
+  return false;
+}
+
+async function fbGuardar(){
+  if (!fbSesionValida()) return;
+  const {errores, avisos} = validar();
+  if (errores.length){ pestana = "revisar"; dibujar(); return alert(`El caso tiene ${errores.length} error(es). Corrígelos antes de guardarlo en Firebase (pestaña Revisar).`); }
+  const n = paquete.caso.id, ruta = `casos/caso${n}`;
+  const {dialogos, preguntas} = aDocumentos();
+  let sobran = [];
+  try {
+    const [vd, vp] = await Promise.all([fbListar(`${ruta}/dialogos`), fbListar(`${ruta}/preguntas`)]);
+    sobran = [...vd.filter(id=>!(id in dialogos)).map(id=>`${ruta}/dialogos/${id}`), ...vp.filter(id=>!(id in preguntas)).map(id=>`${ruta}/preguntas/${id}`)];
+  } catch(e){ return alert(e.message); }
+  const total = 1 + Object.keys(dialogos).length + Object.keys(preguntas).length + sobran.length;
+  if (total > 500) return alert(`El caso necesita ${total} operaciones y el límite por guardado es 500.`);
+  const extra = avisos.length ? `\n\nAvisos (${avisos.length}): revisa la pestaña Revisar.` : "";
+  if (!confirm(`Se guardará el caso ${n} en Firebase (${FB.proyecto}) y reemplazará al que haya.\n${Object.keys(dialogos).length} diálogos, ${Object.keys(preguntas).length} preguntas, ${sobran.length} documentos viejos se borran.${extra}\n\n¿Guardar?`)) return;
+  const writes = [{update:{name:fbNombre(ruta), fields:aFs({numero:n, dialogos:Object.keys(dialogos).length, preguntas:Object.keys(preguntas).length, paqueteJson:JSON.stringify(paquete.caso)}).mapValue.fields}}];
+  for (const [id, d] of Object.entries(dialogos)) writes.push({update:{name:fbNombre(`${ruta}/dialogos/${id}`), fields:aFs(d).mapValue.fields}});
+  for (const [id, p] of Object.entries(preguntas)) writes.push({update:{name:fbNombre(`${ruta}/preguntas/${id}`), fields:aFs(p).mapValue.fields}});
+  sobran.forEach(r => writes.push({delete:fbNombre(r)}));
+  const r = await fbPedir(`${fbBase()}:commit`, {method:"POST", body:JSON.stringify({writes})});
+  if (r.codigo !== 200) return alert("Firebase no aceptó el guardado: " + fbError(r) + (r.codigo===403 ? "\n(¿la cuenta está en la colección docentes y están publicadas las reglas de firestore.rules?)" : ""));
+  alert(`Caso ${n} guardado en Firebase.\nEl juego lo usará cuando la fuente de datos sea Firebase (StreamingAssets/Config/fuente_datos.json).`);
+}
+
+async function fbAbrir(){
+  if (!fbSesionValida()) return;
+  const n = Number($("#fbNumero").value);
+  if (!Number.isInteger(n) || n < 1) return fbMsg("Escribe el número del caso.", "error");
+  if (paquete && !confirm("Se descartará el caso abierto. ¿Continuar?")) return;
+  fbMsg(`Abriendo el caso ${n}…`);
+  try {
+    const r = await fbPedir(`${fbBase()}/casos/caso${n}`);
+    if (r.codigo === 404) return fbMsg(`No existe el caso ${n} en Firebase.`, "error");
+    if (r.codigo !== 200) return fbMsg("No se pudo leer el caso: " + fbError(r), "error");
+    const cab = campos(r.cuerpo);
+    const [dialogos, preguntas] = await Promise.all([fbDocs(`casos/caso${n}/dialogos`), fbDocs(`casos/caso${n}/preguntas`)]);
+    const pregs = Object.fromEntries(preguntas.map(p => [p.id, p]));
+    const d = {_nota:`Abierto desde Firebase (${FB.proyecto}).`};
+    for (const f of FASES) d[f] = dialogos.filter(x=>x.fase===f).sort((a,b)=>a.orden-b.orden).map(x => {
+      const o = {orden:x.orden, contenido:x.contenido, tienePregunta:!!x.tienePregunta, preguntaId:x.preguntaId||"", personaje:x.personaje, esImportante:!!x.esImportante, caso:n};
+      if (o.tienePregunta && pregs[o.preguntaId]){ const {id, ...p} = pregs[o.preguntaId]; o.pregunta = {calificacion:p.calificacion, id, tieneDialogo:p.tieneDialogo, personajePregunta:p.personajePregunta, pregunta:p.pregunta, srcAudio:p.srcAudio, respuestas:p.respuestas}; }
+      return o;
+    });
+    if (cab.paqueteJson) { try { d.caso = JSON.parse(cab.paqueteJson); } catch(e) {} }
+    paquete = null; cargar(JSON.stringify(d));
+    fbMsg(`Caso ${n} abierto: ${dialogos.length} diálogos, ${preguntas.length} preguntas.`, "ok");
+    $("#dlgFb").close();
+  } catch(e){ fbMsg(e.message, "error"); }
+}
+
+$("#btnFirebase").addEventListener("click", () => { fbMsg(""); $("#dlgFb").showModal(); });
+$("#fbCerrar").addEventListener("click", () => $("#dlgFb").close());
+$("#fbEntrar").addEventListener("click", () => fbEntrar().catch(e => fbMsg("No se pudo conectar con Firebase: " + e.message, "error")));
+$("#fbSalir").addEventListener("click", () => { FB.token = ""; FB.uid = ""; fbEstado(); fbMsg("Sesión cerrada."); });
+$("#fbAbrir").addEventListener("click", () => fbAbrir());
+$("#btnGuardarFb").addEventListener("click", () => fbGuardar().catch(e => alert("No se pudo conectar con Firebase: " + e.message)));
+$("#fbArchivo").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => { try { const c = JSON.parse(t); $("#fbProyecto").value = c.projectId||""; $("#fbClave").value = c.apiKey||""; fbMsg("Configuración cargada.", "ok"); } catch(err) { fbMsg("El archivo no es un FirebaseConfig.json válido.", "error"); } });
+  e.target.value = "";
+});
+fbEstado();
 
 paquete = casoVacio(5);
 dibujar();
